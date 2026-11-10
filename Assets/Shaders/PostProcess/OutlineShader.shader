@@ -61,6 +61,10 @@ Shader "Hidden/OutlineShader"
                 float3 vp[9];
                 float3 vn[9];
                 float2 sampleUVs[9];
+                // 1 where the pixel belongs to an object that must not be outlined (e.g. bushes using
+                // Custom/ToonLitNoOutline). Those objects still write depth, so they hide whatever is
+                // behind them, but they never produce lines themselves.
+                float noOutline[9];
 
                 // Extract 3x3 grid.
                 [unroll]
@@ -68,12 +72,15 @@ Shader "Hidden/OutlineShader"
                 {
                     float2 off = float2(k % 3 - 1, k / 3 - 1);
                     sampleUVs[k] = uv + off * step_uv;
-                    
+
                     float rawDepth = SampleSceneDepth(sampleUVs[k]);
                     vp[k] = ReconstructViewPos(sampleUVs[k], rawDepth);
-                    
+
                     float3 normalWS = SampleSceneNormals(sampleUVs[k]);
-                    vn[k] = mul((float3x3)UNITY_MATRIX_V, normalWS); 
+                    vn[k] = mul((float3x3)UNITY_MATRIX_V, normalWS);
+
+                    float markerAlpha = SAMPLE_TEXTURE2D_X(_CameraNormalsTexture, sampler_PointClamp, UnityStereoTransformScreenSpaceTex(sampleUVs[k])).a;
+                    noOutline[k] = markerAlpha > 0.5 ? 1.0 : 0.0;
                 }
 
                 // Angular adaptation threshold for silhouette.
@@ -113,6 +120,12 @@ Shader "Hidden/OutlineShader"
                 normalDifference = smoothstep(_NormalSmoothLow, _NormalSmoothHigh, normalDifference);
                 float crease_weight = saturate(normalDifference - invDepthDifference);
 
+                // No creases on (or right next to) objects that opt out of outlining.
+                if (noOutline[4] + noOutline[1] + noOutline[3] + noOutline[5] + noOutline[7] > 0.5)
+                {
+                    crease_weight = 0.0;
+                }
+
                 // Silhouette detection.
                 bool has_line = false;
                 int closest_idx = 4;
@@ -124,7 +137,10 @@ Shader "Hidden/OutlineShader"
                 for (int s = 0; s < 8; s++) 
                 {
                     int idx = neighbors[s];
-                    
+
+                    // A neighbor that opted out of outlining never causes a line (nor lends its color to one).
+                    if (noOutline[idx] > 0.5) continue;
+
                     // Check for depth discontinuities.
                     if ((vp[idx].z - vp[4].z) > z_thresh)
                     {

@@ -325,5 +325,93 @@ Shader "Custom/ToonLitNoOutline"
             }
             ENDHLSL
         }
+
+        // ---------------------------------------------------------------------------------
+        // The passes below make this object visible to the depth / normals buffers that the
+        // outline post-process reads. Without them the outline pass "sees through" this object
+        // and draws the outlines of whatever is behind it on top of it.
+        //
+        // The object is still excluded from outlining itself: DepthNormals writes alpha = 1 as a
+        // "no outline" marker, and OutlineShader.shader ignores marked pixels when it looks for
+        // silhouettes and creases (it still outlines OTHER objects in front of it).
+        // ---------------------------------------------------------------------------------
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode" = "DepthOnly" }
+
+            ZWrite On
+
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+            };
+
+            struct Varyings
+            {
+                float4 positionHCS : SV_POSITION;
+            };
+
+            Varyings vert(Attributes input)
+            {
+                Varyings output;
+                output.positionHCS = TransformObjectToHClip(input.positionOS.xyz);
+                return output;
+            }
+
+            half4 frag(Varyings input) : SV_Target
+            {
+                return 0;
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthNormals"
+            Tags { "LightMode" = "DepthNormals" }
+
+            ZWrite On
+
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                float3 normalOS   : NORMAL;
+            };
+
+            struct Varyings
+            {
+                float4 positionHCS : SV_POSITION;
+                float3 normalWS    : TEXCOORD0;
+            };
+
+            Varyings vert(Attributes input)
+            {
+                Varyings output;
+                output.positionHCS = TransformObjectToHClip(input.positionOS.xyz);
+                output.normalWS = TransformObjectToWorldNormal(input.normalOS);
+                return output;
+            }
+
+            half4 frag(Varyings input) : SV_Target
+            {
+                float3 normal = normalize(input.normalWS);
+                // Same encoding as ToonLit.shader. Alpha = 1 marks "do not outline this object".
+                return half4(normal * 0.5 + 0.5, 1.0);
+            }
+            ENDHLSL
+        }
     }
 }
