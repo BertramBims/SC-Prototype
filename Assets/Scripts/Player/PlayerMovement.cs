@@ -19,8 +19,8 @@ namespace StillCursed.Player
         [SerializeField] private Transform movementReference;
 
         [Header("Speeds (m/s)")]
-        [SerializeField, Min(0f)] private float walkSpeed = 3.5f;
-        [SerializeField, Min(0f)] private float sprintSpeed = 6.5f;
+        [SerializeField, Min(0f)] private float moveSpeed = 6f;
+        [SerializeField, Min(0f)] private float crouchSpeed = 3f;
 
         [Header("Responsiveness")]
         [Tooltip("How quickly you reach target speed, in m/s^2. Higher feels snappier.")]
@@ -36,49 +36,90 @@ namespace StillCursed.Player
         [SerializeField] private float groundedStickVelocity = -2f;
 
         [Header("Noise radius in metres (enemy hearing reads this later)")]
-        [SerializeField, Min(0f)] private float walkNoiseRadius = 3f;
+        [SerializeField, Min(0f)] private float walkNoiseRadius = 6f;
+        [SerializeField, Min(0f)] private float crouchWalkNoiseRadius = 1.5f;
 
         public event Action<PlayerMovementState> StateChanged;
 
         public PlayerMovementState State { get; private set; } = PlayerMovementState.Idle;
         public Vector3 HorizontalVelocity => horizontalVelocity;
         public float CurrentSpeed => horizontalVelocity.magnitude;
-        public float SprintSpeed => sprintSpeed;
+        public float MoveSpeed => moveSpeed;
         public bool IsGrounded => controller.isGrounded;
+        public bool IsMoving => State == PlayerMovementState.Walking || State == PlayerMovementState.CrouchWalking;
         public float CurrentNoiseRadius => GetNoiseRadius(State);
+
+        /// <summary>This frame's camera-relative input direction (length 0 to 1).</summary>
+        public Vector3 InputDirection { get; private set; }
 
         private CharacterController controller;
         private PlayerInputReader input;
+        private PlayerCrouch crouch;
         private Vector3 horizontalVelocity;
         private float verticalVelocity;
+
+        private bool hasVelocityOverride;
+        private Vector3 velocityOverride;
 
         private void Awake()
         {
             controller = GetComponent<CharacterController>();
             input = GetComponent<PlayerInputReader>();
+            TryGetComponent(out crouch);
         }
 
         private void Update()
         {
-            Vector3 desiredDirection = GetDesiredDirection();
-            bool hasMoveInput = desiredDirection.sqrMagnitude > MinInputSqrMagnitude;
+            InputDirection = GetDesiredDirection();
+            bool hasMoveInput = InputDirection.sqrMagnitude > MinInputSqrMagnitude;
+            bool isCrouching = crouch != null & crouch.IsCrouching;
 
-            UpdateHorizontalVelocity(desiredDirection * walkSpeed, hasMoveInput);
+            if (hasVelocityOverride)
+            {
+                // Something else (a dash) is steering. No acceleration, no turning from input.
+                horizontalVelocity = velocityOverride;
+            }
+            else
+            {
+                float targetSpeed = isCrouching ? crouchSpeed : moveSpeed;
+                UpdateHorizontalVelocity(InputDirection * targetSpeed, hasMoveInput);
+                UpdateRotation(InputDirection, hasMoveInput);
+            }
+            
             UpdateVerticalVelocity();
-            UpdateRotation(desiredDirection, hasMoveInput);
 
             Vector3 motion = (horizontalVelocity + Vector3.up * verticalVelocity) * Time.deltaTime;
-            controller.Move(motion);
+            CollisionFlags collissions = controller.Move(motion);
 
-            // Use what actually happened, so walking into a wall slides instead of "running in place".
-            Vector3 actualVelocity = controller.velocity;
-            horizontalVelocity = new Vector3(actualVelocity.x, 0f, actualVelocity.z);
+            // Only trust the real velocity when a wall stopped us. Touching the floor every frame
+            // must not count, or tiny first-frame steps get swalloed and you never accelerate
+            if ((collissions & CollisionFlags.Sides) != 0)
+            {
+                Vector3 actualVelocity = controller.velocity;
+                horizontalVelocity = new Vector3(actualVelocity.x, 0f, actualVelocity.z);
+            }
+
+            UpdateState(isCrouching);
         }
 
         /// <summary>The camera rig calls this (or you drag it in) once the rig exists.</summary>
         public void SetMovementReference(Transform reference)
         {
             movementReference = reference;
+        }
+
+        /// <summary>Take over horizontal movement for this frame and the next ones, until cleared.</summary>
+        public void SetVelocityOverride(Vector3 velocity)
+        {
+            hasVelocityOverride = true;
+            velocityOverride = new Vector3(velocity.x, 0f, velocity.z);
+        }
+
+        /// <summary>Hand control back to input. Speed is capped so you don't skate after a dash.</summary>
+        public void ClearVelocityOverride()
+        {
+            hasVelocityOverride = false;
+            horizontalVelocity = Vector3.ClampMagnitude(horizontalVelocity, moveSpeed);
         }
 
         private Vector3 GetDesiredDirection()
@@ -126,16 +167,18 @@ namespace StillCursed.Player
             transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, turnSpeed * Time.deltaTime);
         }
 
-        private void UpdateState(bool isSprinting)
+        private void UpdateState(bool isCrouching)
         {
+            bool isMoving = CurrentSpeed >= MovingSpeedThreshold;
+
             PlayerMovementState newState;
-            if (CurrentSpeed < MovingSpeedThreshold)
+            if (isCrouching)
             {
-                newState = PlayerMovementState.Idle;
+                newState = isMoving ? PlayerMovementState.CrouchWalking : PlayerMovementState.CrouchIdle;
             }
             else
             {
-                newState = PlayerMovementState.Walking;
+                newState = isMoving ? PlayerMovementState.Walking : PlayerMovementState.Idle;
             }
 
             if (newState == State)
@@ -153,6 +196,8 @@ namespace StillCursed.Player
             {
                 case PlayerMovementState.Walking:
                     return walkNoiseRadius;
+                case PlayerMovementState.CrouchWalking:
+                    return crouchWalkNoiseRadius;
                 default:
                     return 0f;
             }

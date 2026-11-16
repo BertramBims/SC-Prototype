@@ -7,7 +7,9 @@ namespace StillCursed.Player
     public enum PlayerMovementState
     {
         Idle,
-        Walking
+        Walking,
+        CrouchIdle,
+        CrouchWalking
     }
 
 }

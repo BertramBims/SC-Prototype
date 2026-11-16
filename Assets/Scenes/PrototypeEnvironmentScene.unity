@@ -20,7 +20,7 @@ RenderSettings:
   m_FogDensity: 0.01
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.09435253, g: 0.09435253, b: 0.14864607, a: 1}
+  m_AmbientSkyColor: {r: 0.14022881, g: 0.14022881, b: 0.19174197, a: 1}
   m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
   m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
   m_AmbientIntensity: 1
@@ -433,7 +433,7 @@ GameObject:
   - component: {fileID: 274697948}
   - component: {fileID: 274697950}
   - component: {fileID: 274697949}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Visual
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1086,7 +1086,7 @@ Light:
   serializedVersion: 12
   m_Type: 1
   m_Color: {r: 0.08343715, g: 0.09606154, b: 0.14150941, a: 1}
-  m_Intensity: 0.12672825
+  m_Intensity: 0.020378692
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -1177,7 +1177,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 949223156}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.28106812, y: -0.3562212, z: -0.11327369, w: -0.8838983}
+  m_LocalRotation: {x: 0.52374554, y: -0.30849895, z: -0.21107548, w: -0.7654843}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -1290,10 +1290,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 6564879958078746696, guid: ebe4455d5e9429c45a4db41df1b40fff, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 4161c3f229b9bb84187b5e38cd8eac90, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1315,7 +1311,7 @@ GameObject:
   - component: {fileID: 1444022269}
   - component: {fileID: 1444022272}
   - component: {fileID: 1444022271}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Cube
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1538,8 +1534,8 @@ Light:
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 1
-  m_Color: {r: 1, g: 0.7170986, b: 0.5034725, a: 1}
-  m_Intensity: 0.69308704
+  m_Color: {r: 1, g: 0.9117253, b: 0.75231653, a: 1}
+  m_Intensity: 1.1184853
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -1630,7 +1626,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1572396738}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.8838983, y: 0.11327374, z: -0.3562212, w: 0.28106827}
+  m_LocalRotation: {x: 0.7654843, y: 0.21107548, z: -0.30849895, w: 0.52374554}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -1702,7 +1698,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4671aa199a816ab4db253e36140af1bf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DayNightCycleManager
-  timeOfDay: 0.652
+  timeOfDay: 0.559
   dayDurationInSeconds: 840
   isTimePassing: 1
   sunriseTime: 6
@@ -1938,7 +1934,11 @@ GameObject:
   - component: {fileID: 2051835685}
   - component: {fileID: 2051835688}
   - component: {fileID: 2051835687}
-  m_Layer: 0
+  - component: {fileID: 2051835690}
+  - component: {fileID: 2051835689}
+  - component: {fileID: 2051835692}
+  - component: {fileID: 2051835691}
+  m_Layer: 6
   m_Name: Player
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1999,14 +1999,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StillCursed.Player.PlayerMovement
   movementReference: {fileID: 129702011}
-  walkSpeed: 6
-  sprintSpeed: 10
+  moveSpeed: 6
+  crouchSpeed: 3
   acceleration: 40
   deceleration: 60
   turnSpeed: 900
   gravity: -25
   groundedStickVelocity: -2
   walkNoiseRadius: 3
+  crouchWalkNoiseRadius: 1.5
 --- !u!114 &2051835688
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2019,6 +2020,90 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 11d164fcf996ff845b97716d781891e8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StillCursed.Player.PlayerInputReader
+--- !u!114 &2051835689
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2051835684}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5af64e1c3f8efd4db8187a31a4b7ae6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StillCursed.Stealth.PlayerConcealment
+--- !u!114 &2051835690
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2051835684}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7299f1a99c243b74da59e39faed552c0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StillCursed.Player.PlayerCrouch
+  crouchHeight: 1.1
+  heightChangeSpeed: 6
+  standBlockingLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  ceeilingClearance: 0.05
+--- !u!114 &2051835691
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2051835684}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a60da418cab6b74f956a962b0b4699c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StillCursed.Player.PlayerDash
+  dashDistance: 3.5
+  dashDuration: 0.18
+  distanceCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 2
+      outSlope: 2
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  cooldown: 0.4
+  canDashInAir: 0
+  inputBufferTime: 0.12
+  noiseRadius: 7
+--- !u!114 &2051835692
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2051835684}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d32ca5c5399c514ab002082101e80d8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StillCursed.Player.PlayerActionController
 --- !u!1001 &2060816797
 PrefabInstance:
   m_ObjectHideFlags: 0
