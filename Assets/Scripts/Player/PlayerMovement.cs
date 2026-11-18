@@ -203,6 +203,13 @@ namespace StillCursed.Player
             }
         }
 
+        /// <summary>Kill all velocity. Used after teleporting (respawn).</summary>
+        public void ResetMotion()
+        {
+            horizontalVelocity = Vector3.zero;
+            verticalVelocity = 0f;
+        }
+
 #if UNITY_EDITOR
         // Draws the current noise radius in the Scene view so you can tune it by eye.
         private void OnDrawGizmosSelected()
