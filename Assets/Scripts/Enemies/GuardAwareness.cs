@@ -18,6 +18,9 @@ namespace StillCursed.Enemies
         public Vector3 PointOfInterest { get; private set; }
         public bool HasPointOfInterest { get; private set; }
 
+        /// <summary>When something was last seen or heard. The brain compares it to spot new stimuli.</summary>
+        public float LastStimulusTime => lastStimulusTime;
+
         private Guard guard;
         private GuardVision vision;
         private float lastStimulusTime = float.NegativeInfinity;
@@ -47,10 +50,14 @@ namespace StillCursed.Enemies
             }
         }
 
-        ///<summary>Add suspicion from something other than sight (a noise, a body, another guard).</summary>
-        public void AddStimulus(float amount, Vector3 position)
+        ///<summary>
+        /// Add suspicion from something other than sight (a noise, a body, another guard).
+        /// 'maxValue' caps how high this stimulus can push the meter, but never lowers it.
+        /// </summary>
+        public void AddStimulus(float amount, Vector3 position, float maxValue = 1f)
         {
-            Value = Mathf.Clamp01(Value + amount);
+            float raisedValue = Mathf.Min(Value + amount, maxValue);
+            Value = Mathf.Max(Value, raisedValue);
             RegisterStimulus(position);
         }
 

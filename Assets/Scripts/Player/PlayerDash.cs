@@ -37,7 +37,7 @@ namespace StillCursed.Player
         public event Action DashStarted;
         public event Action DashEnded;
 
-        public bool IsDashing => IsDashing;
+        public bool IsDashing => isDashing;
         public bool IsReady => Time.time >= cooldownEndTime;
         public float NoiseRadius => noiseRadius;
 

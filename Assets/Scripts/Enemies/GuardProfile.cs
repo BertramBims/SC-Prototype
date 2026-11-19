@@ -8,13 +8,15 @@ namespace StillCursed.Enemies
     /// Tweak it in Play mode: changes to an asset are kept when you stop.
     /// </summary>
     [CreateAssetMenu(fileName = "GuardProfile", menuName = "Still Cursed/Enemies/Guard Profile")]
-    public class GuardProfile : ScriptableObject
+    public sealed class GuardProfile : ScriptableObject
     {
         [Header("Movement (m/s)")]
         [Tooltip("Walking speed on patrol, in m/s. Slower than the player, so you can follow.")]
         [SerializeField, Min(0f)] private float patrolSpeed = 1.8f;
         [Tooltip("Walking over to check something out.")]
         [SerializeField, Min(0f)] private float investigateSpeed = 2.2f;
+        [Tooltip("Moving between search points.")]
+        [SerializeField, Min(0f)] private float searchSpeed = 3f;
         [Tooltip("Running after the player. Below the player's speed = you can escape.")]
         [SerializeField, Min(0f)] private float chaseSpeed = 4f;
         [Tooltip("Turning speed when standing still, in degrees per second.")]
@@ -31,6 +33,19 @@ namespace StillCursed.Enemies
         [SerializeField, Min(0f)] private float closeRange = 1.5f;
         [Tooltip("For how many seconds after seeing you, the guard still knows you're in a hiding place.")]
         [SerializeField, Min(0f)] private float hidingMemory = 5f;
+
+        [Header("Hearing")]
+        [Tooltip("Multiplies every noise's radius. 1 = normal ears, 0.5 = half deaf.")]
+        [SerializeField, Min(0f)] private float hearingSensitivity = 1f;
+        [Tooltip("Radius multiplier when a wall is between the guard and the sound.")]
+        [SerializeField, Range(0f, 1f)] private float wallMuffling = 0.5f;
+        [Tooltip("Suspicion added by one footstep heard up close (half as much at the edge of earshot).")]
+        [SerializeField, Range(0f, 1f)] private float footstepSuspicion = 0.35f;
+        [SerializeField, Range(0f, 1f)] private float dashSuspicion = 0.5f;
+        [Tooltip("Suspicion added by hearing another guard shout.")]
+        [SerializeField, Range(0f, 1f)] private float alarmSuspicion = 0.6f;
+        [Tooltip("Hearing alone can never push the meter past this. Only seeing you makes a guard certain.")]
+        [SerializeField, Range(0f, 0.99f)] private float maxHearingAwareness = 0.9f;
 
         [Header("How visible the player is (multipliers,  1 = fully")]
         [Tooltip("Visibility at the edge of view distance. Up close it is always 1.")]
@@ -60,8 +75,36 @@ namespace StillCursed.Enemies
         [Tooltip("Distance at which an alerted guard catches the player.")]
         [SerializeField, Min(0.1f)] private float catchDistance = 1f;
 
+        [Header("Alarm (shouting)")]
+        [Tooltip("How far the shout carries. Walls muffle it like any other noise.")]
+        [SerializeField, Min(0f)] private float shoutRadius = 15f;
+        [Tooltip("Seconds between shouts while still seeing the player. 0 = shout only once.")]
+        [SerializeField, Min(0f)] private float shoutInterval = 6f;
+
+        [Header("Search")]
+        [SerializeField, Min(0f)] private float searchRadius = 6f;
+        [Tooltip("Random points checked around the last known position (after the position itself).")]
+        [SerializeField, Min(0)] private int searchPointCount = 3;
+        [Tooltip("Seconds spent looking around at each search point.")]
+        [SerializeField, Min(0f)] private float searchLookTime = 2.5f;
+        [Tooltip("Safety limit: give up the search after this many seconds, whatever happens.")]
+        [SerializeField, Min(1f)] private float maxSearchDuration = 25f;
+
+        [Header("Variation (makes guards feel less robotic)")]
+        [Tooltip("Patrol wait times vary by up to this fraction. 0.2  = +/-20%.")]
+        [SerializeField, Range(0f, 0.5f)] private float waitTimeVariation = 0.2f;
+        [Tooltip("Glance left and right while standing still (patrol waits, investigating, searching).")]
+        [SerializeField] private bool lookAroundEnabled;
+        [Tooltip("How far to each side a glance can turn, in degrees.")]
+        [SerializeField, Range(0f, 180f)] private float lookAroundAngle = 60f;
+        [Tooltip("Average seconds between glances.")]
+        [SerializeField, Min(0.1f)] private float lookAroundInterval = 1.5f;
+        [Tooltip("Seconds the guard freezes when he first becomes Alert, before chasing. A tiny window to react.")]
+        [SerializeField, Min(0f)] private float flinchDuration = 0.3f;
+
         public float PatrolSpeed => patrolSpeed;
         public float InvestigateSpeed => investigateSpeed;
+        public float SearchSpeed => searchSpeed;
         public float ChaseSpeed => chaseSpeed;
         public float TurnSpeed => turnSpeed;
 
@@ -71,6 +114,13 @@ namespace StillCursed.Enemies
         public float PeripheralRadius => peripheralRadius;
         public float CloseRange => closeRange;
         public float HidingMemory => hidingMemory;
+
+        public float HearingSensitivity => hearingSensitivity;
+        public float WallMuffling => wallMuffling;
+        public float FootstepSuspicion => footstepSuspicion;
+        public float DashSuspicion => dashSuspicion;
+        public float AlarmSuspicion => alarmSuspicion;
+        public float MaxHearingAwareness => maxHearingAwareness;
         
         public float FarVisibility => farVisibility;
         public float PeripheralVisiblity => peripheralVisibility;
@@ -86,5 +136,19 @@ namespace StillCursed.Enemies
         public float ReactionTime => reactionTime;
         public float InvestigateWaitTime => investigateWaitTime;
         public float CatchDistance => catchDistance;
+
+        public float ShoutRadius => shoutRadius;
+        public float ShoutInterval => shoutInterval;
+
+        public float SearchRadius => searchRadius;
+        public int SearchPointCount => searchPointCount;
+        public float SearchLookTime => searchLookTime;
+        public float MaxSearchDuration => maxSearchDuration;
+
+        public float WaitTimeVariation => waitTimeVariation;
+        public bool LookAroundEnabled => lookAroundEnabled;
+        public float LookAroundAngle => lookAroundAngle;
+        public float LookAroundInterval => lookAroundInterval;
+        public float FlinchDuration =>  flinchDuration;
     }
 }
