@@ -446,7 +446,7 @@ namespace StillCursed.Controls
                 {
                     ""name"": ""negative"",
                     ""id"": ""34636cce-2a2a-41d1-9074-03326e237404"",
-                    ""path"": ""<Gamepad>/dpad/left"",
+                    ""path"": ""<Gamepad>/dpad/right"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": "";Gamepad"",
@@ -457,7 +457,7 @@ namespace StillCursed.Controls
                 {
                     ""name"": ""positive"",
                     ""id"": ""277df3ca-56ee-4664-86b5-b3ebfbb10b14"",
-                    ""path"": ""<Gamepad>/dpad/right"",
+                    ""path"": ""<Gamepad>/dpad/left"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": "";Gamepad"",

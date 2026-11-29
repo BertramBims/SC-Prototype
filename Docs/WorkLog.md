@@ -106,3 +106,70 @@ revive downed guards.
 
 **Placeholders to replace before release:** bolt box and material, aim line and material, guard
 tip-over fall, the existing "?" / "!" indicator.
+
+---
+
+## 2026-11-30, 00:10: D-pad camera rotation
+
+**Why:** D-pad right turned the camera left.
+
+- `PlayerControls.inputactions`: swapped D-pad left and right on `RotateCamera`.
+  `PlayerControls.cs` regenerated itself. Keyboard Q / E unchanged.
+
+**Test:** press D-pad right and left in Play mode.
+
+---
+
+## 2026-11-30, 00:10 to 00:20: Character models and animation
+
+**Who wears what** (Polytope Studio models, Quaternius animations)
+
+| | Model | Held item |
+|---|---|---|
+| Player | `Model_RedHood_Male`, cape off | Polytope bow turned sideways: `PLACEHOLDER_Crossbow` |
+| Guards | `Model_Knight_Male` | Sword |
+
+The male default follows the Ideas doc, which calls the Cursed One "him".
+The player's cape is off because it stuck straight out while crouching.
+
+### Swapping a model
+1. Open `Assets/Prefabs/Characters/PlayerVisual.prefab` (or `GuardVisual.prefab`).
+2. Delete the model child.
+3. Drag in another from `Assets/Prefabs/Characters/Models`. Leave position at 0, 0, 0.
+4. Save. All guards update together.
+
+Ready to use: `RedHood`, `Cloth` and `Knight`, each Male and Female, plus the old capsules
+(`Model_Capsule_Player`, `Model_Capsule_Guard`). The held item belongs to the model
+(RedHood and Cloth carry the bow, Knight the sword).
+
+**Using a new humanoid model:** import it with Rig = Humanoid, make a prefab with its Animator on
+the root, and drop it into the visual prefab. No controller setup: the animator scripts assign it.
+
+**Changing outfit parts:** open a model prefab and switch part objects on or off.
+
+### What was built
+| Item | Job |
+|---|---|
+| `Animations/Player.controller` | Idle / walk / run, crouch idle / walk, dash roll, upper-body aim and shoot layer |
+| `Animations/Guard.controller` | Idle / walk / run, death |
+| `Animations/UpperBody.mask` | Lets the arms aim while the legs keep walking |
+| `Player/PlayerAnimator.cs` | Sends player state to the Animator |
+| `Enemies/GuardAnimator.cs` | Sends guard speed and knockout to the Animator |
+| `Enemies/GuardKnockout.cs` | Animated guards face the shot and play death; capsules still tip over |
+
+**Import / scene changes**
+- `UAL1_Standard.fbx`: root motion baked into pose for the ten clips used (root motion stays off).
+- `Player` and all guards: old `Visual` replaced by the visual prefab; animator scripts added.
+- Unity updated `PT_Armors_Material.mat` (Polytope) by itself when the models were first used.
+
+**Checked in Play mode (scripted, with photos of the poses):** player idle, run, aim, crouch idle,
+crouch walk and dash; guard idle, walk and death. No exceptions.
+
+**Still to check by eye**
+- Foot sliding. Tune `Run Clip Speed` / `Crouch Clip Speed` on the animator scripts.
+- Sideways and backward walking while aiming: the free library has forward clips only, so strafing
+  slides. Backpedalling plays the legs in reverse.
+- Dash roll length (0.45 s, on the `Dash` state in `Player.controller`).
+- Swapping to a capsule model (built, not tried).
+
+**Noticed, not changed:** at the starting camera angle the windmill hides the player at spawn.

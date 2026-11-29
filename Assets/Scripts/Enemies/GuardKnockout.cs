@@ -7,8 +7,9 @@ using UnityEngine.AI;
 namespace StillCursed.Enemies
 {
     /// <summary>
-    /// One hit downs the guard (no health system). Switches off senses, brain and movement,
-    /// removes the collider so the body doesn't block anything, and tips the guard over.
+    /// One hit downs the guard (no health system). Switches off senses, brain and movement and
+    /// removes the collider so the body doesn't block anything. An animated model faces the shot and
+    /// leaves the fall to GuardAnimator; a model without an Animator (the capsule) is tipped over here.
     /// </summary>
     [RequireComponent(typeof(GuardBrain))]
     [RequireComponent(typeof(GuardMotor))]
@@ -19,8 +20,7 @@ namespace StillCursed.Enemies
     {
         private const float FallAngle = 90f;
 
-        [Header("PLACEHOLDER fall (turn off once a death animation exists)")]
-        [SerializeField] private bool isTippingOver = true;
+        [Header("PLACEHOLDER fall (only used by models without an Animator)")]
         [SerializeField, Min(0.01f)] private float fallDuration = 0.35f;
         [Tooltip("How far the body is raised as it falls, so it rests on the floor instead of in it.")]
         [SerializeField, Min(0f)] private float restingHeight = 0.4f;
@@ -38,9 +38,11 @@ namespace StillCursed.Enemies
         private NavMeshAgent agent;
         private Collider bodyCollider;
         private DetectionIndicator indicator;
+        private bool hasAnimatedBody;
 
         private void Awake()
         {
+            hasAnimatedBody = GetComponentInChildren<Animator>() != null;
             brain = GetComponent<GuardBrain>();
             motor = GetComponent<GuardMotor>();
             vision = GetComponent<GuardVision>();
@@ -62,9 +64,22 @@ namespace StillCursed.Enemies
             ShutDown();
             KnockedOut?.Invoke();
 
-            if (isTippingOver)
+            if (hasAnimatedBody)
             {
-                StartCoroutine(TipOver(hitDirection));
+                FaceShooter(hitDirection);
+                return;
+            }
+
+            StartCoroutine(TipOver(hitDirection));
+        }
+
+        // The death clip falls backwards, so facing the shot makes the body fall away from it.
+        private void FaceShooter(Vector3 hitDirection)
+        {
+            Vector3 toShooter = new Vector3(-hitDirection.x, 0f, -hitDirection.z);
+            if (toShooter != Vector3.zero)
+            {
+                transform.rotation = Quaternion.LookRotation(toShooter, Vector3.up);
             }
         }
 
