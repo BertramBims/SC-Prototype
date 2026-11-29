@@ -7,7 +7,8 @@ namespace StillCursed.Player
     public enum PlayerAction
     {
         None,
-        Dashing
+        Dashing,
+        Shooting
     }
 
 }

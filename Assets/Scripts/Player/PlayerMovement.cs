@@ -60,6 +60,8 @@ namespace StillCursed.Player
 
         private bool hasVelocityOverride;
         private Vector3 velocityOverride;
+        private bool hasFacingOverride;
+        private Vector3 facingOverride;
 
         private void Awake()
         {
@@ -72,7 +74,7 @@ namespace StillCursed.Player
         {
             InputDirection = GetDesiredDirection();
             bool hasMoveInput = InputDirection.sqrMagnitude > MinInputSqrMagnitude;
-            bool isCrouching = crouch != null & crouch.IsCrouching;
+            bool isCrouching = crouch != null && crouch.IsCrouching;
 
             if (hasVelocityOverride)
             {
@@ -83,7 +85,9 @@ namespace StillCursed.Player
             {
                 float targetSpeed = isCrouching ? crouchSpeed : moveSpeed;
                 UpdateHorizontalVelocity(InputDirection * targetSpeed, hasMoveInput);
-                UpdateRotation(InputDirection, hasMoveInput);
+                // A facing override (aiming) wins over the walking direction, so you can strafe.
+                Vector3 facing = hasFacingOverride ? facingOverride : InputDirection;
+                UpdateRotation(facing, hasFacingOverride || hasMoveInput);
             }
             
             UpdateVerticalVelocity();
@@ -120,6 +124,25 @@ namespace StillCursed.Player
         {
             hasVelocityOverride = false;
             horizontalVelocity = Vector3.ClampMagnitude(horizontalVelocity, moveSpeed);
+        }
+
+        /// <summary>Face a direction regardless of where you walk, until cleared. Used while aiming.</summary>
+        public void SetFacingOverride(Vector3 direction)
+        {
+            direction.y = 0f;
+            if (direction.sqrMagnitude < MinInputSqrMagnitude)
+            {
+                return;
+            }
+
+            hasFacingOverride = true;
+            facingOverride = direction.normalized;
+        }
+
+        /// <summary>Go back to facing the walking direction.</summary>
+        public void ClearFacingOverride()
+        {
+            hasFacingOverride = false;
         }
 
         private Vector3 GetDesiredDirection()

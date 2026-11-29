@@ -248,7 +248,7 @@ namespace StillCursed.Enemies
             float waitTime = point.WaitTime * Random.Range(1f - variation, 1f + variation);
 
             isWaitingAtPoint = true;
-            waitEndTime = Time.time + point.WaitTime;
+            waitEndTime = Time.time + waitTime;
             motor.Stop();
 
             bool hasFacing = point.FacePointDirection && point.Point != null;
@@ -505,7 +505,7 @@ namespace StillCursed.Enemies
         private void GoToSearchPoint(Vector3 point)
         {
             isMovingToSearchPoint = true;
-            motor.MoveTo(point, Profile.SearchRadius);
+            motor.MoveTo(point, Profile.SearchSpeed);
         }
 
         // ---------- Return ----------

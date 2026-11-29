@@ -1,13 +1,20 @@
 # Still Cursed — Project Instructions
 
-2D top-down, story-driven fantasy action-adventure stealth game. Currently a **proof of concept**.
+3D, story-driven fantasy action-adventure stealth game with an angled top-down orthographic camera, rendered as pixel art
+(based on bababuyyy's isometric pixel pipeline). Currently a **proof of concept**.
 Solo developer: Bertram, a game-dev student. He wants to **learn while building**.
 
 ## Environment
-- Unity 6 (6000.3.x). PC only: mouse and keyboard first.
+- Unity 6 (6000.3.x), URP. PC build. **Keyboard + mouse and gamepad are both supported;** every new action needs both bindings.
 - **New Input System only.** Never use `Input.GetKey` / `Input.GetAxis`.
-- Unity 6 APIs: `Rigidbody2D.linearVelocity` (not `.velocity`), `FindObjectsByType` / `FindFirstObjectByType`, Cinemachine 3 (`Unity.Cinemachine`, `CinemachineCamera`).
+- Unity 6 APIs: `Rigidbody.linearVelocity` (not `.velocity`), `FindObjectsByType` / `FindFirstObjectByType`.
+- The player uses a `CharacterController`, guards use `NavMeshAgent`. The camera is the custom `CameraRigController`, not Cinemachine.
 - If unsure whether an API exists in Unity 6, say so. Don't guess.
+
+## Player architecture
+- `PlayerInputReader` is the only script that touches the Input System.
+- One MonoBehaviour per feature. `PlayerMovement` is the only script that calls `controller.Move`.
+- Exclusive actions (dash, shoot, later vault…) go through `PlayerActionController` (`TryBegin` / `End`).
 
 ## Code style
 - PascalCase: classes, methods, properties, events, constants. camelCase: **private fields (no underscore)**, parameters, locals.
@@ -20,7 +27,7 @@ Solo developer: Bertram, a game-dev student. He wants to **learn while building*
 
 ## Unity patterns
 - Cache components in `Awake`. Never call `GetComponent`, `Find` or `FindObjectsByType` in `Update`.
-- Subscribe to events and input in `OnEnable`, unsubscribe in `OnDisable`. Put physics movement in `FixedUpdate`.
+- Subscribe to events and input in `OnEnable`, unsubscribe in `OnDisable`. Put Rigidbody physics in `FixedUpdate` (`CharacterController` movement runs in `Update`).
 - Keep input reading separate from gameplay logic.
 - Decouple with C# events (`event Action<T>`) and interfaces. Use `UnityEvent` only for Inspector wiring.
 - ScriptableObjects for data (weapons, abilities, enemy stats).
@@ -58,13 +65,15 @@ Learning notes, not a lecture. When reviewing Bertram's own code, be honest: say
 Full design docs are in Bertram's Google Drive (GameDev > Still Cursed). Ask before inventing design.
 - **Scope creep is the enemy.** Stick to core mechanics.
 - **Feel first:** responsive movement and very impactful attacks, with strong feedback (hit-stop, screen shake, sound, particles). It's fine to cheat to make it fun.
-- **Controls:**
-  - Movement and stance: WASD move · Shift run (hold) · C crouch (toggle) · Space dash / vault.
-  - Combat: LMB attack (depends on the weapon) · RMB aim (ranged only; zooms toward the cursor and makes the shot stronger) · 1/2 and Alt to switch weapons.
-  - Tab: **Ether** mode. Slows time almost to zero, "True Sight" silver post-process, target Ether abilities.
+- **Controls** (keyboard + mouse / gamepad):
+  - Movement and stance: WASD / left stick move · C / East crouch (toggle) · Left Shift / South dash (later also vault). No sprint for now.
+  - Interact: F / West.
+  - Ranged: hold RMB to aim and LMB to fire / push the right stick to aim and Right Shoulder to fire. Planned later: aiming zooms toward the aim point and makes the shot stronger.
+  - Camera: Q and E rotate, R top-down, scroll zoom / D-pad.
+  - Planned: melee on the attack button (depends on the weapon), 1/2 and Alt to switch weapons, Tab for **Ether** mode (slows time almost to zero, "True Sight" silver post-process, target Ether abilities; gamepad button not decided).
 - **Systems:**
-  - Stealth: vision cones with visible detection indicators; hiding spots (tall grass, curtains, one-tile-tall cover); distractions (lights, sounds).
+  - Stealth: vision cones (shown during True Sight) and visible detection indicators; hiding spots (bushes, tall grass, curtains, low cover); distractions (lights, sounds).
   - Enemies: patrol paths, alerting others, taking cover, using the same interactables as the player.
-  - Weapons are separate sprites on the character; large weapons follow the mouse. The main weapon is the sword **Shadowsong**.
+  - Weapons are separate objects on the character; large weapons follow the aim. The main weapon is the sword **Shadowsong**.
   - Ether is mana with slots and tiers.
-- **Technical notes:** Ether slow-motion must not break UI or audio (use unscaled time where needed). 2D lighting matters for stealth (URP 2D lights). Blood decals are pooled. Head and body sprites are separate.
+- **Technical notes:** Ether slow-motion must not break UI or audio (use unscaled time where needed). Lighting matters for stealth (URP lights). Blood decals are pooled.

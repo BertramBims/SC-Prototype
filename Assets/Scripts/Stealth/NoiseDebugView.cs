@@ -15,6 +15,7 @@ namespace StillCursed.Stealth
         [SerializeField] private Color footstepColor = new Color(1f, 0.8f, 0.2f);
         [SerializeField] private Color dashColor = new Color(1f, 0.3f, 0.1f);
         [SerializeField] private Color alarmColor = new Color(1f, 0f, 0.6f);
+        [SerializeField] private Color distractionColor = new Color(0.2f, 0.8f, 1f);
 
         private void OnEnable()
         {
@@ -28,7 +29,7 @@ namespace StillCursed.Stealth
 
         private void DrawNoise(NoiseEvent noise)
         {
-            Color color = noise.Kind == NoiseKind.Dash ? dashColor : footstepColor;
+            Color color = GetColor(noise.Kind);
             float step = 360f / CircleSegments;
 
             for (int i = 0; i < CircleSegments; i++)
@@ -47,6 +48,8 @@ namespace StillCursed.Stealth
                     return dashColor;
                 case NoiseKind.Alarm:
                     return alarmColor;
+                case NoiseKind.Distraction:
+                    return distractionColor;
                 default:
                     return footstepColor;
             }

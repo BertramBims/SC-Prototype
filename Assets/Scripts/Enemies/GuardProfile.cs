@@ -44,6 +44,8 @@ namespace StillCursed.Enemies
         [SerializeField, Range(0f, 1f)] private float dashSuspicion = 0.5f;
         [Tooltip("Suspicion added by hearing another guard shout.")]
         [SerializeField, Range(0f, 1f)] private float alarmSuspicion = 0.6f;
+        [Tooltip("Suspicion added by a distraction (a missed bolt). Keep at least twice the Suspicious threshold, so it works even at the edge of earshot.")]
+        [SerializeField, Range(0f, 1f)] private float distractionSuspicion = 0.65f;
         [Tooltip("Hearing alone can never push the meter past this. Only seeing you makes a guard certain.")]
         [SerializeField, Range(0f, 0.99f)] private float maxHearingAwareness = 0.9f;
 
@@ -120,6 +122,7 @@ namespace StillCursed.Enemies
         public float FootstepSuspicion => footstepSuspicion;
         public float DashSuspicion => dashSuspicion;
         public float AlarmSuspicion => alarmSuspicion;
+        public float DistractionSuspicion => distractionSuspicion;
         public float MaxHearingAwareness => maxHearingAwareness;
         
         public float FarVisibility => farVisibility;

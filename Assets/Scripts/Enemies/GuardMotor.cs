@@ -44,7 +44,8 @@ namespace StillCursed.Enemies
                     return true;
                 }
 
-                return agent.remainingDistance <= agent.stoppingDistance + ArrivalTolerance;
+                // Close but blocked (another guard on the spot, point just out of reach) also counts.
+                return stuckTimer >= StuckTime;
             }
         }
 

@@ -28,8 +28,8 @@ namespace StillCursed.Stealth
         public event Action Caught;
 
         public bool IsHidden => concealment.IsHidden;
-        public bool IsCrouching => crouch != null & crouch.IsCrouching;
-        public bool IsMoving => movement != null & movement.IsMoving;
+        public bool IsCrouching => crouch != null && crouch.IsCrouching;
+        public bool IsMoving => movement != null && movement.IsMoving;
         public Vector3 Position => transform.position;
 
         /// <summary>Top of the body. Follows the capsule, so it drops when crouching.</summary>
@@ -76,7 +76,7 @@ namespace StillCursed.Stealth
         private Vector3 GetCapsuleBottom()
         {
             Vector3 center = transform.TransformPoint(controller.center);
-            return center - Vector3.up * (controller.height + 0.5f);
+            return center - Vector3.up * (controller.height * 0.5f);
         }
     }
 }
