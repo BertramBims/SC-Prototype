@@ -1,7 +1,7 @@
 # Placeholders
 
 Everything standing in for Bertram's own wording, art or sound. Tick each one off when replaced.
-**Keep this list updated whenever a placeholder is added.** Last checked 2026-11-30 02:21.
+**Keep this list updated whenever a placeholder is added.** Last checked 2026-11-30 02:41.
 
 To jump to one, type `PLACEHOLDER` in the search box of the Hierarchy or Project window. Items
 marked **(unmarked)** don't have that word in their name or text, so searching won't find them.
@@ -28,7 +28,7 @@ Scene `Level_Compound` unless noted. Edit in the Inspector; changing the default
 | [ ] | same **(unmarked)** | Close Prompt: "Close Door" (added by Claude, not approved) |
 | [ ] | `Scripts/Enemies/DetectionIndicator.cs` **(unmarked)** | The "?" and "!" above guards |
 
-Changing the door prefab updates all 15 doors in the level.
+Changing the door prefab updates all 29 doors in the level.
 
 ## Interface graphics
 
@@ -49,7 +49,8 @@ Gray boxes, a code-drawn triangle and Unity's default font.
 |---|---|---|
 | [ ] | `Level/Markers/PLACEHOLDER_ThePapers` | The papers: a pink box |
 | [ ] | `Level/Markers/PLACEHOLDER_ExitZone` | Exit: a green slab |
-| [ ] | `PLACEHOLDER_Roof` under Storage, Barracks and Office | Flat roofs made of floor tiles |
+| [ ] | `PLACEHOLDER_Roof` under Storage, Barracks, Office and Workshop | Flat roofs made of floor tiles |
+| [ ] | `PLACEHOLDER_WallCap` objects on every wall, and `Materials/PLACEHOLDER_WallCap` | Pale strip on top of walls (colour on the material) |
 | [ ] | `Prefabs/PLACEHOLDER_Bolt` and `Materials/PLACEHOLDER_Bolt` | Flying bolt: a box |
 | [ ] | `Prefabs/PLACEHOLDER_BoltPickup` and `Materials/PLACEHOLDER_BoltPickup` | Landed bolt: a pale box |
 | [ ] | Player > `PLACEHOLDER_AimLine` and `Materials/PLACEHOLDER_AimLine` | Aim line |

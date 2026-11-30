@@ -114,7 +114,7 @@ Approved order (2026-11-30 01:50):
 | A | Rules: restart when caught, The Papers, exit, objectives, win screen | Built and play-tested by script |
 | B | Guard silhouettes and threat markers | Done |
 | C | Limited bolts, and bodies get noticed | Built, waiting for Bertram's playtest |
-| D | Bigger compound, more guards, wall caps, retune | Next |
+| D | Bigger compound, more guards, wall caps, retune | Built, waiting for Bertram's playtest |
 
 Decision (Bertram): the player carries **5 bolts** and can pick up shot bolts once they have
 landed.
@@ -125,7 +125,41 @@ A bolt that hits a guard can be taken back from the body. Walking over a bolt pi
 
 All placeholder wording, graphics and sounds are listed in [Placeholders.md](Placeholders.md).
 
-## Mock-up layout (48 x 42 m)
+## Current layout: 64 x 56 m (2026-11-30 02:40)
+
+```
+   +----------------------------------------------------------------+
+   |  wagon   bushes          north back              wagon         |
+   |  [ GARDEN ]   [ OFFICE: Records Study Library PAPERS ]  TRAIN- |
+   |  [ walls  ]   [ -------------- corridor ------------ ]   ING   |
+   |        ----                                      ----          |
+   |  west  [ STORAGE   ]   [ COURTYARD ]   [ BARRACKS  ]    east   |
+   |  lane  [ 5 rooms   ]   [   well    ]   [ 4 rooms   ]    lane   |
+   |                            gate         [ WORKSHOP ]           |
+   +-- gap -------------------=    =---------[ 3 rooms  ]---- gap --+
+   |   entry yard: short walls, crates, bushes, campfire            |
+   +---=  main gate  =----------------------------------------------+
+         start / exit
+```
+
+Four ways from the entry yard into the compound: west gap, central gate, through the workshop, east
+gap. Three ways into the office: two front doors, west door, plus a back door to the north.
+
+| Guard | Behaviour |
+|---|---|
+| Entry | Walks the entry yard |
+| Gate | Moves between the central gate and a spot west of it |
+| Courtyard | Loops the courtyard |
+| West lane, East lane | Walk the outer lanes |
+| Storage | Paces the storage corridor |
+| Barracks | Paces the mess hall |
+| Workshop | Paces the smithy |
+| Garden | Loops the north-west garden |
+| Office front | Walks in front of the office |
+| Office corridor | Paces the office corridor |
+| Papers sentry | Stands in the last room, facing the desk with The Papers: lure or shoot to get them unseen |
+
+## Mock-up layout (48 x 42 m, replaced)
 
 ```
    +--------------------------------------------------+

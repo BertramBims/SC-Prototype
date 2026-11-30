@@ -502,3 +502,32 @@ found it, shouted, and a second guard came to search. No Console errors.
 
 **Tuning:** Max Bolts (Player), Fall Noise Radius and Sight Range Fraction (`Prefabs/Guard`).
 Unity's Run In Background setting was switched on for testing and switched back off.
+
+## 2026-11-30, 02:27 to 02:41: Bigger compound (step D)
+
+**Scene `Level_Compound`** rebuilt under `Level` (the small mock-up is in git, commit `3d3dd88`):
+- 64 x 56 m, at least 6 m between buildings and the outer wall. Inner wall with four ways through.
+- Storage (5 rooms), Barracks (4), Office (5), new Workshop (3). 17 rooms, 29 doors.
+- 12 guards, 11 routes, 38 hiding bushes, short walls for peeking. See `Docs/LevelPlan.md`.
+- Wider pale caps on every wall (`PLACEHOLDER_WallCap`).
+- Papers now on a desk in the last office room, watched by a standing guard.
+- New NavMesh `NavMesh-Level-3.asset`; the unused `NavMesh-Level-2.asset` was deleted.
+- Ground plane moved under the new area; fountain sound moved to the courtyard.
+
+**Armory props** (Daniel Mistage pack): the pack's `BASIC MATERIAL` now uses `Custom/ToonLitTextured`
+with its texture, and its three glow materials use `Custom/ToonLit`, so **every** prefab in the pack
+is toon. In the scene, each placed prop has the pack's colliders switched off and one box collider.
+
+**Fixed:** roofs looked black from outside because room volumes reached above them. Room boxes now
+stop at 2.15 m.
+
+**Why one box per prop:** some pack props carry up to 67 colliders. One box is cheaper and easier to
+reason about for sight and pathfinding.
+
+**Checked:** 28 of 28 places reachable, 29 of 29 doorways clear, all patrol legs connected; in Play
+mode all guards walked their routes for 70 s without getting stuck; papers pick up and escape wins;
+no Console errors; about 59 fps in the editor.
+**Not tested:** difficulty and timing by hand, a build.
+
+**To adjust:** move guards or the `Point` objects under `PatrolRoutes`. After moving walls or
+furniture, rebake the `NavMesh` object.
