@@ -68620,8 +68620,8 @@ MonoBehaviour:
   firstButton: {fileID: 1577862483}
   tipsButtonLabel: {fileID: 2110059193}
   mainMenuScene: MainMenu
-  tipsOnText: 'PLACEHOLDER: tips on'
-  tipsOffText: 'PLACEHOLDER: tips off'
+  tipsOnText: Tips on
+  tipsOffText: Tips off
 --- !u!114 &887476441
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -79945,10 +79945,10 @@ MonoBehaviour:
   mission: {fileID: 769679730}
   mainLabel: {fileID: 1820507628}
   optionalLabel: {fileID: 297366799}
-  takePapersText: 'PLACEHOLDER: take the papers'
-  escapeText: 'PLACEHOLDER: escape'
-  unseenText: 'PLACEHOLDER optional: stay unseen'
-  spottedText: 'PLACEHOLDER optional: stay unseen (failed)'
+  takePapersText: 'Objective: Take the papers'
+  escapeText: 'Objective: Escape'
+  unseenText: 'Optional: Stay unseen'
+  spottedText: 'Optional: Stay unseen (failed)'
   activeColor: {r: 1, g: 1, b: 1, a: 1}
   failedColor: {r: 0.65, g: 0.4, b: 0.4, a: 1}
 --- !u!114 &989380292

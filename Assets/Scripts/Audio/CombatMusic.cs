@@ -7,6 +7,8 @@ namespace StillCursed.Audio
     /// <summary>
     /// The level's music: a sneaking track that plays while things are calm, crossfading to the
     /// combat track while CombatState says the guards are after the player.
+    /// Both tracks always play and only their volumes change, so a fight joins the combat track
+    /// wherever it has got to instead of hearing the same opening every time.
     /// Uses unscaled time so slow motion won't stall the fades.
     /// </summary>
     [RequireComponent(typeof(AudioSource))]
@@ -27,8 +29,9 @@ namespace StillCursed.Audio
         [Tooltip("Optional: calm the music right away when the player is caught and respawns.")]
         [SerializeField] private PlayerRespawner respawner;
 
-        // Remembered across level restarts, so the sneaking track carries on instead of starting over.
+        // Remembered across level restarts, so both tracks carry on instead of starting over.
         private static float calmPlaybackTime;
+        private static float combatPlaybackTime;
 
         private AudioSource source;
         private AudioSource calmSource;
@@ -44,13 +47,15 @@ namespace StillCursed.Audio
                 combat = gameObject.AddComponent<CombatState>();
             }
 
+            // Starts muted and never stops: its position keeps moving while nobody can hear it.
+            PlayFrom(source, combatPlaybackTime);
+
             if (calmClip != null)
             {
                 calmSource = gameObject.AddComponent<AudioSource>();
                 Prepare(calmSource);
                 calmSource.clip = calmClip;
-                calmSource.time = Mathf.Repeat(calmPlaybackTime, calmClip.length);
-                calmSource.Play();
+                PlayFrom(calmSource, calmPlaybackTime);
             }
         }
 
@@ -70,29 +75,13 @@ namespace StillCursed.Audio
             }
         }
 
-        private void OnDestroy()
-        {
-            if (calmSource != null)
-            {
-                calmPlaybackTime = calmSource.time;
-            }
-        }
-
         private void Update()
         {
+            RememberPlaybackTimes();
+
             bool isInCombat = combat.IsInCombat;
 
-            if (isInCombat && !source.isPlaying)
-            {
-                source.Play();
-            }
-
             Fade(source, isInCombat ? volume : 0f, volume, isInCombat ? fadeInTime : fadeOutTime);
-
-            if (!isInCombat && source.isPlaying && source.volume <= 0f)
-            {
-                source.Stop();
-            }
 
             if (calmSource != null)
             {
@@ -107,6 +96,29 @@ namespace StillCursed.Audio
             audioSource.loop = true;
             audioSource.spatialBlend = 0f;
             audioSource.volume = 0f;
+        }
+
+        // Saved every frame, not in OnDestroy: Unity has already stopped the sources by then,
+        // so their time would read 0.
+        private void RememberPlaybackTimes()
+        {
+            combatPlaybackTime = source.time;
+
+            if (calmSource != null)
+            {
+                calmPlaybackTime = calmSource.time;
+            }
+        }
+
+        private static void PlayFrom(AudioSource audioSource, float time)
+        {
+            if (audioSource.clip == null)
+            {
+                return;
+            }
+
+            audioSource.time = Mathf.Repeat(time, audioSource.clip.length);
+            audioSource.Play();
         }
 
         private static void Fade(AudioSource audioSource, float target, float fullVolume, float fadeTime)
@@ -125,6 +137,7 @@ namespace StillCursed.Audio
         private static void ResetStatics()
         {
             calmPlaybackTime = 0f;
+            combatPlaybackTime = 0f;
         }
     }
 }
