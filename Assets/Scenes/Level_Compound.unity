@@ -85859,7 +85859,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StillCursed.Mission.PapersPickup
   mission: {fileID: 769679730}
-  prompt: PLACEHOLDER Take
+  prompt: Take papers
 --- !u!1001 &1080105467
 PrefabInstance:
   m_ObjectHideFlags: 0
