@@ -22,8 +22,8 @@ namespace StillCursed.UI
         [SerializeField] private string escapedTitle = "PLACEHOLDER: escaped";
         [SerializeField] private string unseenResult = "PLACEHOLDER: never seen";
         [SerializeField] private string spottedResult = "PLACEHOLDER: you were seen";
-        [SerializeField] private string gamepadContinue = "PLACEHOLDER: press X to play again";
-        [SerializeField] private string keyboardContinue = "PLACEHOLDER: press F to play again";
+        [SerializeField] private string gamepadContinue = "PLACEHOLDER: X to play again, Start for the menu";
+        [SerializeField] private string keyboardContinue = "PLACEHOLDER: F to play again, Esc for the menu";
 
         private bool isWaitingForInput;
         private bool isShowingGamepad;

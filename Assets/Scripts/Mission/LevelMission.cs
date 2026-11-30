@@ -35,6 +35,8 @@ namespace StillCursed.Mission
         /// <summary>True once any guard has gone Alert. Suspicion alone doesn't count.</summary>
         public bool WasSpotted { get; private set; }
         public bool IsOver { get; private set; }
+        /// <summary>True if the level ended in an escape.</summary>
+        public bool IsCompleted { get; private set; }
 
         private GuardBrain[] guards;
 
@@ -95,6 +97,7 @@ namespace StillCursed.Mission
             }
 
             EndLevel();
+            IsCompleted = true;
             input.SetConfirmOnlyInput();
             Completed?.Invoke();
             StartCoroutine(AllowRestart());

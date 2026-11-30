@@ -1,67 +1,120 @@
 # Placeholders
 
 Everything standing in for Bertram's own wording, art or sound. Tick each one off when replaced.
-**Keep this list updated whenever a placeholder is added.** Last checked 2026-11-30 03:09.
+**Keep this list updated whenever a placeholder is added.** Last checked 2026-11-30 03:51.
 
-To jump to one, type `PLACEHOLDER` in the search box of the Hierarchy or Project window. Items
-marked **(unmarked)** don't have that word in their name or text, so searching won't find them.
+**Editing text:** open the scene, select the object in the Hierarchy and change the field in the
+Inspector. Changing the default in a script does **not** change what is saved in the scene.
+Items marked **(unmarked)** don't have the word `PLACEHOLDER` in them, so searching won't find them.
 
-## Text
+## 1. Text: scene `MainMenu`
 
-Scene `Level_Compound` unless noted. Edit in the Inspector; changing the default in a script does
-**not** change what is already saved in the scene.
-
-| Done | Where to edit | Field: current text |
+| Done | Where | Current text |
 |---|---|---|
-| [ ] | `PLACEHOLDER_ObjectiveHud` > Objective Hud | Take Papers Text: "PLACEHOLDER: take the papers" |
-| [ ] | same | Escape Text: "PLACEHOLDER: escape" |
-| [ ] | same | Unseen Text: "PLACEHOLDER optional: stay unseen" |
-| [ ] | same | Spotted Text: "PLACEHOLDER optional: stay unseen (failed)" |
-| [ ] | `PLACEHOLDER_LevelEndScreen` > Level End Screen | Caught Title: "PLACEHOLDER: caught" |
-| [ ] | same | Escaped Title: "PLACEHOLDER: escaped" |
-| [ ] | same | Unseen Result: "PLACEHOLDER: never seen" |
-| [ ] | same | Spotted Result: "PLACEHOLDER: you were seen" |
-| [ ] | same | Gamepad Continue: "PLACEHOLDER: press X to play again" |
-| [ ] | same | Keyboard Continue: "PLACEHOLDER: press F to play again" |
-| [ ] | `Level/Markers/PLACEHOLDER_ThePapers` > Papers Pickup | Prompt: "PLACEHOLDER Take" |
-| [ ] | `Prefabs/Buildings/Door.prefab` > Door **(unmarked)** | Open Prompt: "Open Door" (your suggestion, confirm) |
-| [ ] | same **(unmarked)** | Close Prompt: "Close Door" (added by Claude, not approved) |
+| [ ] | `PLACEHOLDER_MainMenu/Title` | "PLACEHOLDER: title" |
+| [ ] | `PLACEHOLDER_MainMenu/DayButton/Label` | "PLACEHOLDER: play (day)" |
+| [ ] | `PLACEHOLDER_MainMenu/NightButton/Label` | "PLACEHOLDER: play (night)" |
+| [ ] | `PLACEHOLDER_MainMenu/ExitButton/Label` | "PLACEHOLDER: exit game" |
+
+## 2. Text: scene `Level_Compound`
+
+### Objectives: `PLACEHOLDER_ObjectiveHud` > Objective Hud
+
+| Done | Field | Current text |
+|---|---|---|
+| [ ] | Take Papers Text | "PLACEHOLDER: take the papers" |
+| [ ] | Escape Text | "PLACEHOLDER: escape" |
+| [ ] | Unseen Text | "PLACEHOLDER optional: stay unseen" |
+| [ ] | Spotted Text | "PLACEHOLDER optional: stay unseen (failed)" |
+
+### End screens: `PLACEHOLDER_LevelEndScreen` > Level End Screen
+
+| Done | Field | Current text |
+|---|---|---|
+| [ ] | Caught Title | "PLACEHOLDER: caught" |
+| [ ] | Escaped Title | "PLACEHOLDER: escaped" |
+| [ ] | Unseen Result | "PLACEHOLDER: never seen" |
+| [ ] | Spotted Result | "PLACEHOLDER: you were seen" |
+| [ ] | Gamepad Continue | "PLACEHOLDER: X to play again, Start for the menu" |
+| [ ] | Keyboard Continue | "PLACEHOLDER: F to play again, Esc for the menu" |
+
+### Tutorial tips: `PLACEHOLDER_Tutorial` > Tutorial Tips > Tips
+
+Each element has a gamepad and a keyboard text.
+
+| Done | Element | Gamepad | Keyboard |
+|---|---|---|---|
+| [ ] | 0 | Left Stick to move | WASD to move |
+| [ ] | 1 | D-Pad Left / Right to rotate the camera | Q / E to rotate the camera |
+| [ ] | 2 | D-Pad Down to zoom, D-Pad Up to look from above | Scroll to zoom, R to look from above |
+| [ ] | 3 | B to crouch. Crouching is quiet | C to crouch. Crouching is quiet |
+| [ ] | 4 | A to dash. Dashing is loud | Left Shift to dash. Dashing is loud |
+| [ ] | 5 | Push the Right Stick to aim, RB to shoot | Hold Right Mouse to aim, Left Mouse to shoot |
+| [ ] | 6 | Arrows around you point to guards you can hear | same |
+| [ ] | 7 | Crouch in a bush to hide | same |
+| [ ] | 8 | You carry five bolts. Walk over one to take it back | same |
+| [ ] | 9 | X to use | F to use |
+| [ ] | 10 | Follow the green arrow to get out | same |
+
+All of them start with "PLACEHOLDER: ".
+
+### Pause menu: `PLACEHOLDER_PauseMenu`
+
+| Done | Where | Current text |
+|---|---|---|
+| [ ] | `Panel/Title` | "PLACEHOLDER: paused" |
+| [ ] | `Panel/ResumeButton/Label` | "PLACEHOLDER: resume" |
+| [ ] | `Panel/RestartButton/Label` | "PLACEHOLDER: restart level" |
+| [ ] | `Panel/MenuButton/Label` | "PLACEHOLDER: main menu" |
+| [ ] | Pause Menu > Tips On Text | "PLACEHOLDER: tips on" |
+| [ ] | Pause Menu > Tips Off Text | "PLACEHOLDER: tips off" |
+
+### Other text
+
+| Done | Where | Current text |
+|---|---|---|
+| [ ] | `Level/Markers/PLACEHOLDER_ThePapers` > Papers Pickup > Prompt | "PLACEHOLDER Take" |
+| [ ] | `Prefabs/Buildings/Door.prefab` > Door > Open Prompt **(unmarked)** | "Open Door" (your suggestion, confirm) |
+| [ ] | same > Close Prompt **(unmarked)** | "Close Door" (added by Claude, not approved) |
 | [ ] | `Scripts/Enemies/DetectionIndicator.cs` **(unmarked)** | The "?" and "!" above guards |
+| [ ] | `Scripts/UI/ExitMarker.cs` **(unmarked)** | The distance, "26 m" |
 
-Changing the door prefab updates all 29 doors in the level.
+Changing the door prefab updates all 29 doors.
 
-## Interface graphics
+## 3. Interface graphics
 
-Gray boxes, a code-drawn triangle and Unity's default font.
+Gray boxes, code-drawn triangles and Unity's default font.
 
 | Done | Where | What |
 |---|---|---|
+| [ ] | `PLACEHOLDER_MainMenu`, `PLACEHOLDER_PauseMenu` | Menu buttons and highlight colour |
 | [ ] | `PLACEHOLDER_ObjectiveHud` | Objective box and font |
 | [ ] | `PLACEHOLDER_LevelEndScreen` | Caught and escaped screen |
+| [ ] | `PLACEHOLDER_Tutorial` | Tip box |
 | [ ] | `PLACEHOLDER_AmmoHud` | Bolt counter: squares and backing |
-| [ ] | `PLACEHOLDER_ThreatMarkers/PLACEHOLDER_Arrow` | Threat arrow (shape in `Scripts/UI/TriangleGraphic.cs`) |
+| [ ] | `PLACEHOLDER_ThreatMarkers/PLACEHOLDER_Arrow` | Threat arrow |
+| [ ] | `PLACEHOLDER_ExitMarker/PLACEHOLDER_ExitArrow` | Green exit arrow |
 | [ ] | `Prefabs/UI/PLACEHOLDER_InteractPrompt` | Button prompt: blue X or F key, and its box |
 | [ ] | `Materials/MAT_GuardSilhouette` **(unmarked)** | Silhouette colour |
 
-## Objects in the world
+## 4. Objects and effects
 
 | Done | Where | What |
 |---|---|---|
-| [ ] | `Level/Markers/PLACEHOLDER_ThePapers` | The papers: a pink box |
+| [ ] | Scene `MainMenu`, `Campsite/SittingCharacter` **(unmarked)** | Sitting pose built by code, no animation (only the head breathes) |
+| [ ] | `Level/Markers/PLACEHOLDER_ThePapers` | The papers: a pale box |
 | [ ] | `Level/Markers/PLACEHOLDER_ExitZone` | Exit: a green slab |
-| [ ] | `PLACEHOLDER_Roof` under Storage, Barracks, Office and Workshop | Flat roofs made of floor tiles |
-| [ ] | `PLACEHOLDER_WallCap` objects on every wall, and `Materials/PLACEHOLDER_WallCap` | Pale strip on top of walls (colour on the material) |
-| [ ] | `Prefabs/PLACEHOLDER_Bolt` and `Materials/PLACEHOLDER_Bolt` | Flying bolt: a box |
-| [ ] | `Prefabs/PLACEHOLDER_BoltPickup` and `Materials/PLACEHOLDER_BoltPickup` | Landed bolt: a pale box |
-| [ ] | Player > `PLACEHOLDER_AimLine` and `Materials/PLACEHOLDER_AimLine` | Aim line |
-| [ ] | `PLACEHOLDER_Crossbow` in the player model prefabs (`Prefabs/Characters/Models`: Hooded, Cloth, GanzSe) | A bow turned sideways, standing in for a crossbow |
-| [ ] | `Scripts/Enemies/GuardKnockout.cs` | Tip-over fall, only used by the capsule models |
-| [ ] | `Effects/Burst_*` **(unmarked)** | Particles are plain coloured squares: muzzle, sparks, dust, blood, leaves, sparkle |
-| [ ] | `Effects` > Blood Stains **(unmarked)** | Blood shape and colour, drawn by a shader |
-| [ ] | `Materials/MAT_Vfx` and the trail on `Prefabs/PLACEHOLDER_Bolt` | Plain bolt trail |
-| [ ] | Scene `PrototypeEnvironmentScene` and `Prefabs/Buildings/PLACEHOLDER_TestHouse` | Test house and its roof (old test scene) |
+| [ ] | `PLACEHOLDER_Roof` under each building | Flat roofs made of floor tiles |
+| [ ] | `PLACEHOLDER_WallCap` and `Materials/PLACEHOLDER_WallCap` | Pale strip on top of walls |
+| [ ] | `Prefabs/PLACEHOLDER_Fire` | Campfire and torch flames, embers, smoke |
+| [ ] | `Prefabs/PLACEHOLDER_Bolt`, `PLACEHOLDER_BoltPickup` and their materials | Bolts: boxes, with a plain trail |
+| [ ] | Player > `PLACEHOLDER_AimLine` | Aim line |
+| [ ] | `PLACEHOLDER_Crossbow` in the player model prefabs (Hooded, Cloth, GanzSe) | A bow turned sideways |
+| [ ] | `Effects/Burst_*` and Blood Stains **(unmarked)** | Square particles and shader-drawn blood |
+| [ ] | `Scripts/Enemies/GuardKnockout.cs` | Tip-over fall, capsule models only |
+| [ ] | `PrototypeEnvironmentScene`, `PLACEHOLDER_TestHouse` | Old test scene, not in the build |
 
-## Sound stand-ins (unmarked)
+## 5. Sound stand-ins (unmarked)
 
 Edit the assets in `Assets/Audio/Cues`.
 
@@ -69,7 +122,12 @@ Edit the assets in `Assets/Audio/Cues`.
 |---|---|---|
 | [ ] | `SFX_Shot` | A magic swoosh pitched up; there is no bow sound |
 | [ ] | `SFX_GuardAlert` | A reversed magic sound; there is no guard voice. Also plays when a body is found |
-| [ ] | (none yet) | Silent: guard turning suspicious, doors, picking up bolts or papers, shooting empty |
+| [ ] | (none yet) | Silent: campfires, menu buttons, guard turning suspicious, doors, picking up bolts or papers, shooting empty |
 
-The other cues use clips from the imported packs, tuned by Bertram. Keep their pack names for
-credits (see `Docs/WorkLog.md`, 00:45 entry).
+The other sounds and both music tracks come from your imported packs. Keep their pack names for
+credits (see `Docs/WorkLog.md`, 00:45 entry), and note the sources of the two `NewMusic` tracks.
+
+## Not placeholders, but check before showing
+
+- The product name in a build is `SC-Prototype`, the company `DefaultCompany`
+  (Edit > Project Settings > Player).

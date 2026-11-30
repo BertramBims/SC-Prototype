@@ -115,6 +115,7 @@ Shader "Custom/ToonLitMasked"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Assets/Shaders/ToonLighting/RoomVisibility.hlsl"
+            #include "Assets/Shaders/ToonLighting/GlowLights.hlsl"
 
             struct Attributes
             {
@@ -301,7 +302,7 @@ Shader "Custom/ToonLitMasked"
                 float3 lighting = diffuseStepped * mainLight.color * shadow;
                 half3 finalColor = albedo * (lighting + _GlobalAmbientColor.rgb);
 
-                return half4(ApplyRoomVisibility(finalColor, input.positionWS), 1.0);
+                return half4(ApplyRoomVisibility(ApplyGlows(finalColor, input.positionWS, normalWS), input.positionWS), 1.0);
             }
             ENDHLSL
         }

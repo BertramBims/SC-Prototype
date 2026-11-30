@@ -20,6 +20,7 @@ namespace StillCursed.Player
         public event Action AttackPressed;
         public event Action<bool> AimChanged;
         public event Action TopDownToggled;
+        public event Action PausePressed;
 
         /// <summary>+1 = zoom in (closer), -1 = zoom out.</summary>
         public event Action<int> ZoomStepped;
@@ -77,8 +78,11 @@ namespace StillCursed.Player
             controls.Camera.ToggleTopDown.performed += HandleToggleTopDown;
             controls.Camera.RotateCamera.performed += HandleCameraRotate;
 
+            controls.Menu.Pause.performed += HandlePause;
+
             controls.Player.Get().actionTriggered += HandleAnyAction;
             controls.Camera.Get().actionTriggered += HandleAnyAction;
+            controls.Menu.Get().actionTriggered += HandleAnyAction;
 
             controls.Enable();
         }
@@ -104,8 +108,11 @@ namespace StillCursed.Player
             controls.Camera.ToggleTopDown.performed -= HandleToggleTopDown;
             controls.Camera.RotateCamera.performed -= HandleCameraRotate;
 
+            controls.Menu.Pause.performed -= HandlePause;
+
             controls.Player.Get().actionTriggered -= HandleAnyAction;
             controls.Camera.Get().actionTriggered -= HandleAnyAction;
+            controls.Menu.Get().actionTriggered -= HandleAnyAction;
 
             controls.Disable();
             StopRumble();
@@ -135,6 +142,26 @@ namespace StillCursed.Player
             MoveInput = Vector2.zero;
             AimDirectionInput = Vector2.zero;
             IsAimHeld = false;
+        }
+
+        /// <summary>Turn off movement and camera input while a menu is open. Pause stays on.</summary>
+        public void SetPaused(bool isPaused)
+        {
+            if (isPaused)
+            {
+                SetGameplayInputEnabled(false);
+                controls.Camera.Disable();
+                StopRumble();
+                return;
+            }
+
+            controls.Camera.Enable();
+            SetGameplayInputEnabled(true);
+        }
+
+        private void HandlePause(InputAction.CallbackContext context)
+        {
+            PausePressed?.Invoke();
         }
 
         /// <summary>Shake the gamepad, if that's what the player is using. Strengths are 0 to 1.</summary>

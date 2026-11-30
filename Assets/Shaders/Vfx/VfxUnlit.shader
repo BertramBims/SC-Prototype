@@ -4,6 +4,8 @@ Shader "Custom/VfxUnlit"
     Properties
     {
         _Color ("Tint", Color) = (1, 1, 1, 1)
+        // OneMinusSrcAlpha covers what is behind; One adds light to it, for flames and embers.
+        [Enum(UnityEngine.Rendering.BlendMode)] _DstBlend ("Blend With Background", Float) = 10
     }
 
     SubShader
@@ -17,7 +19,7 @@ Shader "Custom/VfxUnlit"
 
             ZWrite Off
             Cull Off
-            Blend SrcAlpha OneMinusSrcAlpha
+            Blend SrcAlpha [_DstBlend]
 
             HLSLPROGRAM
             #pragma vertex Vert

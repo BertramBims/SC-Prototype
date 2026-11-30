@@ -92,6 +92,7 @@ Shader "Custom/ToonLitTextured"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Assets/Shaders/ToonLighting/RoomVisibility.hlsl"
             #include "Assets/Shaders/ToonLighting/BloodStains.hlsl"
+            #include "Assets/Shaders/ToonLighting/GlowLights.hlsl"
 
             struct Attributes
             {
@@ -266,7 +267,7 @@ Shader "Custom/ToonLitTextured"
                     finalColor = albedo * (finalLighting + ambient);
                 }
 
-                return half4(ApplyRoomVisibility(ApplyBloodStains(finalColor, input.positionWS), input.positionWS), 1.0);
+                return half4(ApplyRoomVisibility(ApplyBloodStains(ApplyGlows(finalColor, input.positionWS, normalWS), input.positionWS), input.positionWS), 1.0);
             }
             ENDHLSL
         }

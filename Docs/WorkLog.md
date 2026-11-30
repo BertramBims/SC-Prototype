@@ -579,3 +579,41 @@ editor. No Console errors.
 
 **Tuning:** shake, stutter and bush values on `Effects` (Feel Director); each `Burst_` child for
 particles; `Blood Stains`, `StealthVignette`, `CombatEffects` and `Audio/Music` for the rest.
+
+## 2026-11-30, 03:21 to 03:51: Exit arrow, tutorial, pause, day and night, main menu, build
+
+Done while Bertram slept.
+
+**Exit arrow** (`UI/ExitMarker`): after the papers, a green arrow circles the player toward the exit
+with the distance; it hovers over the exit once that is on screen.
+
+**Tutorial** (`Scripts/Tutorial`): one tip fades in at a time and waits for the action; no pausing.
+Tips for bushes, spent bolts, doors and the papers jump the queue. Done tips stay done after a
+restart; a new game from the menu starts over.
+
+**Pause** (`UI/PauseMenu`, Start or Esc): resume, restart, tips on/off, main menu. New `Menu` action
+map in `PlayerControls`. On the win screen, Start or Esc goes to the menu.
+
+**Day and night** (`Scripts/World`)
+- `GameSettings` carries the menu choice; `TimeOfDaySetter` (on `TimeOfDay`) applies it.
+- `GlowLight` and `GlowLights.hlsl`: warm light for the toon shaders, up to 24 at once.
+- `NightLights` in the level: 7 street lamps, 11 new wall torches and the camp fire. Looks only;
+  guards see the same.
+
+**Main menu** (new scene `MainMenu`): night campfire, the character posed sitting with arms around
+the knees, fireflies, calm music, three buttons. `Menu/MainMenu`, `Menu/Breathing`.
+
+**Build**
+- Build order: `MainMenu`, `Level_Compound`; the two test scenes are unticked.
+- **A build was failing:** `KenneyMaterialTool.cs` used editor code outside an `Editor` folder. Moved
+  to `Assets/Editor/`.
+- Test build in `Builds/DemoDay/SC-Prototype.exe` (162 MB, ignored by git): succeeded with 0 errors
+  (shader warnings only), started and ran 14 s with nothing in its log.
+- The build had switched Unity services on and left an empty `Assets/Resources`; both undone. It also
+  rewrote some shader-stripping values in `PC_RPAsset`, which is normal.
+
+**Tested in Play mode by script:** menu to night level, pause and resume with the gamepad, exit
+arrow, win, Start back to menu, day level, menu button from pause, tips advancing with input.
+**Not tested:** by hand, mouse clicks on the menus, keyboard, the level inside the build.
+**Note:** red errors from `SilhouetteSense` and `PlayerInputReader` around 03:39 in the editor log
+came from recompiling during Play mode while testing. Clear the Console.
