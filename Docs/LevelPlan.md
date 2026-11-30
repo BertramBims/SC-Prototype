@@ -112,28 +112,18 @@ Approved order (2026-11-30 01:50):
 | Order | Content | State |
 |---|---|---|
 | A | Rules: restart when caught, The Papers, exit, objectives, win screen | Built and play-tested by script |
-| B | Guard silhouettes and threat markers | Built, waiting for Bertram's playtest |
-| C | Limited bolts, and bodies get noticed | Next |
-| D | Bigger compound, more guards, wall caps, retune | |
+| B | Guard silhouettes and threat markers | Done |
+| C | Limited bolts, and bodies get noticed | Built, waiting for Bertram's playtest |
+| D | Bigger compound, more guards, wall caps, retune | Next |
 
 Decision (Bertram): the player carries **5 bolts** and can pick up shot bolts once they have
 landed.
 
-Open question for step C: what happens to a bolt that hits a guard? Proposal: it can be taken back
-from the body.
+A bolt that hits a guard can be taken back from the body. Walking over a bolt picks it up.
 
 "Spotted" means a guard went Alert. Suspicion alone does not fail the optional objective.
 
-### Placeholder wording to replace (Bertram's to write)
-
-| Where (Inspector) | Texts |
-|---|---|
-| `PLACEHOLDER_ObjectiveHud` | take the papers, escape, stay unseen, stay unseen (failed) |
-| `PLACEHOLDER_LevelEndScreen` | caught, escaped, never seen, you were seen, play again (gamepad and keyboard) |
-| `PLACEHOLDER_ThePapers` | button prompt "Take" |
-
-Placeholder visuals to restyle: the threat arrow (`PLACEHOLDER_ThreatMarkers/PLACEHOLDER_Arrow`,
-colour and size) and the silhouette colour (`Materials/MAT_GuardSilhouette`).
+All placeholder wording, graphics and sounds are listed in [Placeholders.md](Placeholders.md).
 
 ## Mock-up layout (48 x 42 m)
 

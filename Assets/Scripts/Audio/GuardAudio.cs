@@ -33,6 +33,7 @@ namespace StillCursed.Audio
         private GuardBrain brain;
         private GuardMotor motor;
         private GuardKnockout knockout;
+        private GuardBodySpotter bodySpotter;
         private AudioSource voiceSource;
         private AudioSource impactSource;
         private AudioSource movementSource;
@@ -42,6 +43,7 @@ namespace StillCursed.Audio
             brain = GetComponent<GuardBrain>();
             motor = GetComponent<GuardMotor>();
             knockout = GetComponent<GuardKnockout>();
+            TryGetComponent(out bodySpotter);
 
             voiceSource = SoundCue.CreateSource(gameObject);
             impactSource = SoundCue.CreateSource(gameObject);
@@ -56,12 +58,20 @@ namespace StillCursed.Audio
         {
             brain.StateChanged += HandleStateChanged;
             knockout.KnockedOut += HandleKnockedOut;
+            if (bodySpotter != null)
+            {
+                bodySpotter.AlarmRaised += PlayAlerted;
+            }
         }
 
         private void OnDisable()
         {
             brain.StateChanged -= HandleStateChanged;
             knockout.KnockedOut -= HandleKnockedOut;
+            if (bodySpotter != null)
+            {
+                bodySpotter.AlarmRaised -= PlayAlerted;
+            }
         }
 
         private void Update()
@@ -95,7 +105,15 @@ namespace StillCursed.Audio
 
         private void HandleStateChanged(GuardState state)
         {
-            if (state == GuardState.Alert && alerted != null)
+            if (state == GuardState.Alert)
+            {
+                PlayAlerted();
+            }
+        }
+
+        private void PlayAlerted()
+        {
+            if (alerted != null)
             {
                 alerted.PlayOn(voiceSource);
             }

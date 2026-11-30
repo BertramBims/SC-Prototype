@@ -33,6 +33,8 @@ namespace StillCursed.Combat
 
         public float MaxRange => maxRange;
         public LayerMask HitLayers => hitLayers;
+        /// <summary>Where the bolt came down. Valid once Finished is raised.</summary>
+        public Vector3 LandingPoint { get; private set; }
 
         private readonly Collider[] pointBlankHits = new Collider[MaxPointBlankHits];
         private GameObject source;
@@ -95,20 +97,24 @@ namespace StillCursed.Combat
                 return;
             }
 
+            // Hit first: a downed target drops its collider, so the floor search goes past it.
             hittable.TakeHit(direction);
+            LandingPoint = FindFloor(impactPoint);
             Finish();
         }
 
         private void Miss(Vector3 point)
         {
             // Guards walk to the noise, so put it on the floor under the impact.
-            if (Physics.Raycast(point, Vector3.down, out RaycastHit ground, GroundSearchDistance, activeMask, QueryTriggerInteraction.Ignore))
-            {
-                point = ground.point;
-            }
-
-            NoiseEvents.Emit(new NoiseEvent(point, missNoiseRadius, NoiseKind.Distraction, source));
+            LandingPoint = FindFloor(point);
+            NoiseEvents.Emit(new NoiseEvent(LandingPoint, missNoiseRadius, NoiseKind.Distraction, source));
             Finish();
+        }
+
+        private Vector3 FindFloor(Vector3 point)
+        {
+            bool isHit = Physics.Raycast(point, Vector3.down, out RaycastHit ground, GroundSearchDistance, activeMask, QueryTriggerInteraction.Ignore);
+            return isHit ? ground.point : point;
         }
 
         private void Finish()

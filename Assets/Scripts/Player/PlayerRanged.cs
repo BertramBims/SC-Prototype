@@ -8,7 +8,8 @@ namespace StillCursed.Player
 {
     /// <summary>
     /// Aiming and shooting. Right stick: push to aim in that direction. Mouse: hold aim, point with the cursor.
-    /// The attack button fires while aiming. One bolt, then a short reload; ammo is unlimited.
+    /// The attack button fires while aiming. One bolt, then a short reload. PlayerAmmo, if present,
+    /// limits how many bolts there are.
     /// </summary>
     /// Runs after PlayerDash (-10) and before PlayerMovement (0), so facing is set before movement turns the body.
     [DefaultExecutionOrder(-5)]
@@ -55,10 +56,13 @@ namespace StillCursed.Player
         public bool IsAiming { get; private set; }
         public Vector3 AimDirection { get; private set; }
         public Vector3 AimOrigin => stealthTarget.ChestPoint;
-        public bool IsLoaded => Time.time >= reloadEndTime;
+        public bool IsLoaded => Time.time >= reloadEndTime && !IsOutOfBolts;
         public float Range => boltPrefab != null ? boltPrefab.MaxRange : 0f;
         public int HitMask => boltPrefab != null ? boltPrefab.HitLayers & ~(1 << gameObject.layer) : 0;
 
+        private bool IsOutOfBolts => ammo != null && ammo.IsEmpty;
+
+        private PlayerAmmo ammo;
         private PlayerInputReader input;
         private PlayerMovement movement;
         private PlayerActionController actions;
@@ -77,6 +81,8 @@ namespace StillCursed.Player
             movement = GetComponent<PlayerMovement>();
             actions = GetComponent<PlayerActionController>();
             stealthTarget = GetComponent<StealthTarget>();
+            // Optional: leave PlayerAmmo off for unlimited bolts.
+            TryGetComponent(out ammo);
 
             if (boltPrefab == null || aimCamera == null)
             {
@@ -112,6 +118,13 @@ namespace StillCursed.Player
             }
 
             bool hasBufferedPress = Time.time - bufferedPressTime <= inputBufferTime;
+            if (hasBufferedPress && IsAiming && IsOutOfBolts)
+            {
+                bufferedPressTime = float.NegativeInfinity;
+                ammo.ReportEmpty();
+                return;
+            }
+
             if (hasBufferedPress && TryFire())
             {
                 bufferedPressTime = float.NegativeInfinity;
@@ -233,6 +246,11 @@ namespace StillCursed.Player
             recoveryEndTime = Time.time + shotRecovery;
             reloadEndTime = Time.time + reloadTime;
 
+            if (ammo != null)
+            {
+                ammo.Use();
+            }
+
             boltPool.Get().Launch(AimOrigin, AimDirection, gameObject);
             Fired?.Invoke();
             return true;
@@ -252,8 +270,18 @@ namespace StillCursed.Player
         private Bolt CreateBolt()
         {
             Bolt bolt = Instantiate(boltPrefab);
-            bolt.Finished += boltPool.Release;
+            bolt.Finished += HandleBoltFinished;
             return bolt;
+        }
+
+        private void HandleBoltFinished(Bolt bolt)
+        {
+            if (ammo != null)
+            {
+                ammo.LeaveOnGround(bolt.LandingPoint, bolt.transform.forward);
+            }
+
+            boltPool.Release(bolt);
         }
 
         private static void ShowBolt(Bolt bolt)

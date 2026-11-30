@@ -1,6 +1,8 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using StillCursed.Combat;
+using StillCursed.Stealth;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -19,6 +21,20 @@ namespace StillCursed.Enemies
     public sealed class GuardKnockout : MonoBehaviour, IHittable
     {
         private const float FallAngle = 90f;
+        // Where the middle of a fallen body is: behind the feet, just above the floor.
+        private const float BodyOffset = 0.8f;
+        private const float BodyHeight = 0.35f;
+
+        private static readonly List<GuardKnockout> fallen = new List<GuardKnockout>();
+
+        /// <summary>Every downed guard, so others can find bodies without searching the scene.</summary>
+        public static IReadOnlyList<GuardKnockout> Fallen => fallen;
+
+        [Header("Noise")]
+        [Tooltip("How far the body hitting the floor can be heard. Walls muffle it.")]
+        [SerializeField, Min(0f)] private float fallNoiseRadius = 7f;
+        [Tooltip("Seconds from the hit until the body lands. Match the death animation.")]
+        [SerializeField, Min(0f)] private float fallNoiseDelay = 0.9f;
 
         [Header("PLACEHOLDER fall (only used by models without an Animator)")]
         [SerializeField, Min(0.01f)] private float fallDuration = 0.35f;
@@ -29,6 +45,11 @@ namespace StillCursed.Enemies
         public event Action KnockedOut;
 
         public bool IsDown { get; private set; }
+
+        /// <summary>The point another guard has to see to notice this body.</summary>
+        public Vector3 BodyPoint => hasAnimatedBody
+            ? transform.position - transform.forward * BodyOffset + Vector3.up * BodyHeight
+            : transform.TransformPoint(Vector3.up * BodyOffset);
 
         private GuardBrain brain;
         private GuardMotor motor;
@@ -62,7 +83,9 @@ namespace StillCursed.Enemies
 
             IsDown = true;
             ShutDown();
+            fallen.Add(this);
             KnockedOut?.Invoke();
+            StartCoroutine(EmitFallNoise());
 
             if (hasAnimatedBody)
             {
@@ -71,6 +94,24 @@ namespace StillCursed.Enemies
             }
 
             StartCoroutine(TipOver(hitDirection));
+        }
+
+        private void OnDestroy()
+        {
+            fallen.Remove(this);
+        }
+
+        // Static lists survive between Play sessions when domain reload is off.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            fallen.Clear();
+        }
+
+        private IEnumerator EmitFallNoise()
+        {
+            yield return new WaitForSeconds(fallNoiseDelay);
+            NoiseEvents.Emit(new NoiseEvent(transform.position, fallNoiseRadius, NoiseKind.BodyFall, gameObject));
         }
 
         // The death clip falls backwards, so facing the shot makes the body fall away from it.
@@ -96,6 +137,11 @@ namespace StillCursed.Enemies
             if (hearing != null)
             {
                 hearing.enabled = false;
+            }
+
+            if (TryGetComponent(out GuardBodySpotter spotter))
+            {
+                spotter.enabled = false;
             }
 
             if (bodyCollider != null)

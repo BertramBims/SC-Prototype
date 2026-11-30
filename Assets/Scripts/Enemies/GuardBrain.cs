@@ -139,6 +139,31 @@ namespace StillCursed.Enemies
             }
         }
 
+        /// <summary>
+        /// A downed comrade was found: search around the body. Returns true if the guard also
+        /// shouted for help, which only happens if he wasn't already searching.
+        /// </summary>
+        public bool ReportBody(Vector3 position)
+        {
+            // A guard who is chasing the player has more urgent business.
+            if (!isActiveAndEnabled || State == GuardState.Alert)
+            {
+                return false;
+            }
+
+            bool shouldShout = State != GuardState.Search;
+            // Raises the meter too: the "?" shows, and he's quicker to spot the player now.
+            awareness.AddStimulus(Profile.AlarmSuspicion, position, Profile.MaxHearingAwareness);
+
+            if (shouldShout)
+            {
+                Shout();
+            }
+
+            EnterSearch(position);
+            return shouldShout;
+        }
+
         private void HandleNoiseHeard(NoiseEvent noise)
         {
             // Another guard shouted. Come and search, unless we're already chasing.

@@ -94,6 +94,7 @@ namespace StillCursed.Enemies
                 case NoiseKind.Alarm:
                     return guard.Profile.AlarmSuspicion;
                 case NoiseKind.Distraction:
+                case NoiseKind.BodyFall:
                     return guard.Profile.DistractionSuspicion;
                 default:
                     return guard.Profile.FootstepSuspicion;

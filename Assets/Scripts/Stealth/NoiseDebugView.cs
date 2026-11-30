@@ -49,6 +49,7 @@ namespace StillCursed.Stealth
                 case NoiseKind.Alarm:
                     return alarmColor;
                 case NoiseKind.Distraction:
+                case NoiseKind.BodyFall:
                     return distractionColor;
                 default:
                     return footstepColor;

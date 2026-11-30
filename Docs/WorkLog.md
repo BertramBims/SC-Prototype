@@ -469,3 +469,36 @@ guards give no arrow.
 
 **Tuning:** `SilhouetteSense` Range on the Player; Near and Far Distance and Ring Radius on
 `PLACEHOLDER_ThreatMarkers`.
+
+## 2026-11-30, 02:14 to 02:21: Placeholder list, limited bolts, bodies (step C)
+
+**New doc:** `Docs/Placeholders.md`, every placeholder with where to edit it.
+
+**Bolts**
+- `Player/PlayerAmmo`: five carried; pools the landed pickups. Without it, bolts are unlimited.
+- `Combat/BoltPickup` and `Prefabs/PLACEHOLDER_BoltPickup`: walk over to collect, 0.5 s after
+  landing.
+- `Combat/Bolt`: new `LandingPoint`, also set when it hits a guard (the floor by the body).
+- `Player/PlayerRanged`: uses a bolt per shot; the aim line dims when empty.
+- `UI/AmmoHud` on `PLACEHOLDER_AmmoHud`, bottom left; flashes red when shooting empty.
+
+**Bodies**
+- `GuardKnockout`: keeps a list of downed guards; a landing body emits a `BodyFall` noise (7 m).
+- `Enemies/GuardBodySpotter` (on `Prefabs/Guard`): sees a body in the vision cone, within 9 m, for
+  0.4 s.
+- `GuardBrain.ReportBody`: shout (unless already searching), then search around the body. Each
+  guard reacts to a body once.
+- `GuardHearing`, `NoiseDebugView`, `NoiseKind`: know the new noise. `GuardAudio`: alert cue on
+  finding a body.
+
+**Why:** ammo, pickup and counter are separate pieces joined by events. Body spotting is its own
+sense next to vision and hearing; the brain still makes the decision.
+
+**Tested in Play mode by script, with a virtual gamepad:** five shots, sixth refused with warning,
+all five collected; a shot guard leaves a bolt that can be collected; a guard heard a body fall,
+found it, shouted, and a second guard came to search. No Console errors.
+**Not tested:** by hand, mouse shooting, body behind cover, restart with bolts on the ground.
+**Known:** a landed bolt can be hidden by a bush.
+
+**Tuning:** Max Bolts (Player), Fall Noise Radius and Sight Range Fraction (`Prefabs/Guard`).
+Unity's Run In Background setting was switched on for testing and switched back off.
