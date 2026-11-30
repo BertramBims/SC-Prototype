@@ -21,6 +21,7 @@ namespace StillCursed.Player
         private const float MinDirectionSqrMagnitude = 0.0001f;
         private const float PointerRayLength = 200f;
         private const int PoolCapacity = 4;
+        private const int MaxAssistCandidates = 16;
 
         [Header("References")]
         [SerializeField] private Bolt boltPrefab;
@@ -42,6 +43,12 @@ namespace StillCursed.Player
         [Tooltip("Pointing the mouse at something on these layers aims straight at it.")]
         [SerializeField] private LayerMask targetLayers;
 
+        [Header("Gamepad aim assist")]
+        [Tooltip("A target within this many degrees of the stick direction pulls the aim toward it. 0 = off.")]
+        [SerializeField, Range(0f, 45f)] private float assistAngle = 12f;
+        [Tooltip("How much of the gap is closed. 0 = none, 1 = snaps onto the target.")]
+        [SerializeField, Range(0f, 1f)] private float assistStrength = 0.7f;
+
         /// <summary>Raised when a bolt leaves. For sound, screen shake and the shoot animation.</summary>
         public event Action Fired;
 
@@ -57,6 +64,7 @@ namespace StillCursed.Player
         private PlayerActionController actions;
         private StealthTarget stealthTarget;
         private ObjectPool<Bolt> boltPool;
+        private readonly Collider[] assistCandidates = new Collider[MaxAssistCandidates];
 
         private bool isRecovering;
         private float recoveryEndTime;
@@ -141,7 +149,41 @@ namespace StillCursed.Player
 
             float yaw = aimReference != null ? aimReference.eulerAngles.y : 0f;
             direction = Quaternion.Euler(0f, yaw, 0f) * new Vector3(stick.x, 0f, stick.y).normalized;
+            direction = ApplyAimAssist(direction);
             return true;
+        }
+
+        // Cheat for feel: a thumbstick is far less precise than a mouse, so bend the aim toward
+        // the visible target closest to where the stick already points.
+        private Vector3 ApplyAimAssist(Vector3 direction)
+        {
+            Vector3 origin = AimOrigin;
+            int count = Physics.OverlapSphereNonAlloc(origin, Range, assistCandidates, targetLayers, QueryTriggerInteraction.Ignore);
+
+            float bestAngle = assistAngle;
+            Vector3 bestDirection = direction;
+
+            for (int i = 0; i < count; i++)
+            {
+                Vector3 center = assistCandidates[i].bounds.center;
+                Vector3 toTarget = new Vector3(center.x - origin.x, 0f, center.z - origin.z);
+                float angle = Vector3.Angle(direction, toTarget);
+
+                if (angle < bestAngle && HasClearShot(origin, toTarget))
+                {
+                    bestAngle = angle;
+                    bestDirection = toTarget.normalized;
+                }
+            }
+
+            return Vector3.Slerp(direction, bestDirection, assistStrength).normalized;
+        }
+
+        // No pulling toward targets behind walls: check the flat path the bolt would actually fly.
+        private bool HasClearShot(Vector3 origin, Vector3 toTarget)
+        {
+            int blockers = HitMask & ~targetLayers;
+            return !Physics.Raycast(origin, toTarget.normalized, toTarget.magnitude, blockers, QueryTriggerInteraction.Ignore);
         }
 
         private bool TryGetPointerDirection(out Vector3 direction)

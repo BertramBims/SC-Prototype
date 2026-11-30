@@ -18,10 +18,11 @@ namespace StillCursed.Player
         private const float MinDirectionSqrMagnitutde = 0.0001f;
 
         [Header("Dash")]
-        [SerializeField, Min(0.1f)] private float dashDistance = 3.5f;
-        [SerializeField, Min(0.01f)] private float dashDuration = 0.18f;
-        [Tooltip("Share of the distance covered over time (both axes 0 to 1). Steep start, flat end = fast burst that eases out.")]
-        [SerializeField] private AnimationCurve distanceCurve = new AnimationCurve(new Keyframe(0f, 0f, 2f, 2f), new Keyframe(1f, 1f, 0f, 0f));
+        [SerializeField, Min(0.1f)] private float dashDistance = 4.5f;
+        [Tooltip("The dash roll animation is stretched or squeezed to fit this.")]
+        [SerializeField, Min(0.01f)] private float dashDuration = 0.5f;
+        [Tooltip("Share of the distance covered over time (both axes 0 to 1). Steep start, gentler end = fast burst that eases into a run.")]
+        [SerializeField] private AnimationCurve distanceCurve = new AnimationCurve(new Keyframe(0f, 0f, 1.6f, 1.6f), new Keyframe(1f, 1f, 0.65f, 0.65f));
         [Tooltip("Seconds after a dash ends before you can dash again.")]
         [SerializeField, Min(0f)] private float cooldown = 0.4f;
         [SerializeField] private bool canDashInAir = false;
@@ -40,6 +41,7 @@ namespace StillCursed.Player
         public bool IsDashing => isDashing;
         public bool IsReady => Time.time >= cooldownEndTime;
         public float NoiseRadius => noiseRadius;
+        public float Duration => dashDuration;
 
         private PlayerMovement movement;
         private PlayerInputReader input;

@@ -30,6 +30,12 @@ namespace StillCursed.Player
         [Tooltip("Turn speed in degrees per second.")]
         [SerializeField, Min(0f)] private float turnSpeed = 900f;
 
+        [Header("Backpedalling (walking away from where you aim)")]
+        [Tooltip("Speed multiplier while backpedalling. 1 = no slowdown.")]
+        [SerializeField, Range(0.2f, 1f)] private float backpedalSpeedMultiplier = 0.55f;
+        [Tooltip("How directly you must walk against your facing to count. -1 = straight back, 0 = sideways.")]
+        [SerializeField, Range(-1f, 0f)] private float backpedalDot = -0.3f;
+
         [Header("Gravity")]
         [SerializeField] private float gravity = -25f;
         [Tooltip("Small constant push down while grounded, so isGrounded stays reliable on slopes and steps.")]
@@ -48,6 +54,7 @@ namespace StillCursed.Player
         public bool IsGrounded => controller.isGrounded;
         public bool IsMoving => State == PlayerMovementState.Walking || State == PlayerMovementState.CrouchWalking;
         public float CurrentNoiseRadius => GetNoiseRadius(State);
+        public bool IsBackpedalling { get; private set; }
 
         /// <summary>This frame's camera-relative input direction (length 0 to 1).</summary>
         public Vector3 InputDirection { get; private set; }
@@ -80,10 +87,19 @@ namespace StillCursed.Player
             {
                 // Something else (a dash) is steering. No acceleration, no turning from input.
                 horizontalVelocity = velocityOverride;
+                IsBackpedalling = false;
             }
             else
             {
+                IsBackpedalling = hasFacingOverride && hasMoveInput
+                    && Vector3.Dot(InputDirection.normalized, facingOverride) < backpedalDot;
+
                 float targetSpeed = isCrouching ? crouchSpeed : moveSpeed;
+                if (IsBackpedalling)
+                {
+                    targetSpeed *= backpedalSpeedMultiplier;
+                }
+
                 UpdateHorizontalVelocity(InputDirection * targetSpeed, hasMoveInput);
                 // A facing override (aiming) wins over the walking direction, so you can strafe.
                 Vector3 facing = hasFacingOverride ? facingOverride : InputDirection;
