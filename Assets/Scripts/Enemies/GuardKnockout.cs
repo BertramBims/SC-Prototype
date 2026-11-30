@@ -43,6 +43,11 @@ namespace StillCursed.Enemies
 
         /// <summary>Raised once, when the guard goes down. For animation, sound and hit feedback.</summary>
         public event Action KnockedOut;
+        /// <summary>Raised when any guard goes down, for effects that watch all of them.</summary>
+        public static event Action<GuardKnockout> AnyKnockedOut;
+
+        /// <summary>The direction the hit that downed this guard was travelling.</summary>
+        public Vector3 LastHitDirection { get; private set; }
 
         public bool IsDown { get; private set; }
 
@@ -82,9 +87,11 @@ namespace StillCursed.Enemies
             }
 
             IsDown = true;
+            LastHitDirection = hitDirection;
             ShutDown();
             fallen.Add(this);
             KnockedOut?.Invoke();
+            AnyKnockedOut?.Invoke(this);
             StartCoroutine(EmitFallNoise());
 
             if (hasAnimatedBody)
@@ -106,6 +113,7 @@ namespace StillCursed.Enemies
         private static void ResetStatics()
         {
             fallen.Clear();
+            AnyKnockedOut = null;
         }
 
         private IEnumerator EmitFallNoise()

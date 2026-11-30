@@ -531,3 +531,51 @@ no Console errors; about 59 fps in the editor.
 
 **To adjust:** move guards or the `Point` objects under `PatrolRoutes`. After moving walls or
 furniture, rebake the `NavMesh` object.
+
+## 2026-11-30, 02:49 to 03:09: Grass, game feel, screen effects, music
+
+Done while Bertram got ready for bed. All in `Level_Compound`.
+
+**Music**
+- `Audio/CombatMusic`: "The Assassin" while calm (0.3), crossfading to "Metal Battle" in combat
+  (0.33). The calm track carries on across restarts. Clips set to stream.
+- New `Enemies/CombatState` decides "in combat" for both music and screen effects.
+- "Pursuit of the Death" is no longer used by this level.
+
+**Grass**
+- `GrassManager` on again: 56875 blades over 104 x 100 m.
+- `GrassSpawner`: no grass in buildings, under solid objects or on the exit marker.
+
+**Feel** (`Scripts/Feel`, objects under `Effects`)
+| Moment | What happens |
+|---|---|
+| Shot | Muzzle puff, small shake, rumble, trail on the bolt |
+| Bolt hits scenery | Sparks and dust, small shake |
+| Guard hit | 0.11 s hit-stop, big shake, blood burst and spatter, rumble |
+| Body lands | Dust, blood pool that spreads, shake if close |
+| Spotted / caught | Shake and rumble |
+| Walking, dashing | Dust |
+| Bushes | Leaves on entering and while moving |
+| Bolt collected | Sparkle |
+
+- Blood is a list of circles read by the ground, scenery and grass shaders (`BloodStains.hlsl`),
+  up to 96; the oldest is reused.
+- `StealthVignette`: edges darken and colour drains with crouching and hiding.
+- `CombatEffects`: chromatic aberration, lens pinch, contrast, red heartbeat vignette. No radial
+  blur (the pipeline has none built in).
+- Gamepad rumble lives in `PlayerInputReader`, the only script using the Input System.
+
+**Other changes**
+- Landed bolts float, spin and bob, so grass doesn't hide them.
+- Silhouette render queue 2455, above grass.
+- **Day cycle slowed 100x in this level** (`DayNightManager` day length 840 to 84000, cloud speed 10
+  to 1000 so clouds move as before). Sunset came about two minutes into a run and the screen went
+  nearly black. To undo: set 840 and 10.
+
+**Tested in Play mode by script, with screenshots:** blood, vignette in a bush, combat effects and
+music crossfade, no grass indoors, five shots and all collected, win path. About 60 fps in the
+editor. No Console errors.
+**Not tested:** by hand (shake strength, hit-stop feel, rumble), by ear (music levels), a build.
+
+**Tuning:** shake, stutter and bush values on `Effects` (Feel Director); each `Burst_` child for
+particles; `Blood Stains`, `StealthVignette`, `CombatEffects` and `Audio/Music` for the rest.

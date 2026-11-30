@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using StillCursed.Stealth;
 using UnityEngine;
 
@@ -28,6 +29,14 @@ namespace StillCursed.Combat
         [Tooltip("How far the clatter of a miss can be heard.")]
         [SerializeField, Min(0f)] private float missNoiseRadius = 8f;
 
+        [Header("Look")]
+        [Tooltip("Optional streak behind the bolt.")]
+        [SerializeField] private TrailRenderer trail;
+        [Tooltip("The visible model, hidden on impact while the trail fades out.")]
+        [SerializeField] private GameObject body;
+
+        /// <summary>Raised the moment the bolt strikes something or runs out of range.</summary>
+        public event Action<Bolt> Impacted;
         /// <summary>Raised when the bolt is done, so its pool can take it back.</summary>
         public event Action<Bolt> Finished;
 
@@ -35,6 +44,11 @@ namespace StillCursed.Combat
         public LayerMask HitLayers => hitLayers;
         /// <summary>Where the bolt came down. Valid once Finished is raised.</summary>
         public Vector3 LandingPoint { get; private set; }
+        public Vector3 ImpactPoint { get; private set; }
+        public Vector3 Direction => direction;
+        /// <summary>False if the bolt just ran out of range in the air.</summary>
+        public bool HasStruckSurface { get; private set; }
+        public bool HasHitTarget { get; private set; }
 
         private readonly Collider[] pointBlankHits = new Collider[MaxPointBlankHits];
         private GameObject source;
@@ -50,8 +64,17 @@ namespace StillCursed.Combat
             distanceTravelled = 0f;
             activeMask = hitLayers & ~(1 << shooter.layer);
             isFlying = true;
+            HasStruckSurface = false;
+            HasHitTarget = false;
 
             transform.SetPositionAndRotation(origin, Quaternion.LookRotation(direction, Vector3.up));
+            ShowBody(true);
+            if (trail != null)
+            {
+                // A pooled bolt would otherwise draw a streak from where it last landed.
+                trail.Clear();
+            }
+
             CheckPointBlank(origin);
         }
 
@@ -90,6 +113,9 @@ namespace StillCursed.Combat
 
         private void HandleHit(Collider other, Vector3 impactPoint)
         {
+            HasStruckSurface = true;
+            // Reach the surface, so the trail doesn't stop short of it.
+            transform.position = impactPoint;
             IHittable hittable = other.GetComponentInParent<IHittable>();
             if (hittable == null)
             {
@@ -98,9 +124,10 @@ namespace StillCursed.Combat
             }
 
             // Hit first: a downed target drops its collider, so the floor search goes past it.
+            HasHitTarget = true;
             hittable.TakeHit(direction);
             LandingPoint = FindFloor(impactPoint);
-            Finish();
+            Finish(impactPoint);
         }
 
         private void Miss(Vector3 point)
@@ -108,7 +135,7 @@ namespace StillCursed.Combat
             // Guards walk to the noise, so put it on the floor under the impact.
             LandingPoint = FindFloor(point);
             NoiseEvents.Emit(new NoiseEvent(LandingPoint, missNoiseRadius, NoiseKind.Distraction, source));
-            Finish();
+            Finish(point);
         }
 
         private Vector3 FindFloor(Vector3 point)
@@ -117,10 +144,34 @@ namespace StillCursed.Combat
             return isHit ? ground.point : point;
         }
 
-        private void Finish()
+        private void Finish(Vector3 impactPoint)
         {
             isFlying = false;
+            ImpactPoint = impactPoint;
+            Impacted?.Invoke(this);
+
+            if (trail == null)
+            {
+                Finished?.Invoke(this);
+                return;
+            }
+
+            ShowBody(false);
+            StartCoroutine(FinishAfterTrail());
+        }
+
+        private IEnumerator FinishAfterTrail()
+        {
+            yield return new WaitForSeconds(trail.time);
             Finished?.Invoke(this);
+        }
+
+        private void ShowBody(bool isShown)
+        {
+            if (body != null)
+            {
+                body.SetActive(isShown);
+            }
         }
     }
 }

@@ -39,6 +39,8 @@ namespace StillCursed.Player
         public Vector2 PointerScreenPosition => controls.Player.PointerPosition.ReadValue<Vector2>();
 
         private PlayerControls controls;
+        private Gamepad rumblingPad;
+        private float rumbleEndTime;
 
         private void Awake()
         {
@@ -106,6 +108,7 @@ namespace StillCursed.Player
             controls.Camera.Get().actionTriggered -= HandleAnyAction;
 
             controls.Disable();
+            StopRumble();
 
             // Clear held state so nothing says "stuck" if the object is disabled mid-press.
             MoveInput = Vector2.zero;
@@ -132,6 +135,39 @@ namespace StillCursed.Player
             MoveInput = Vector2.zero;
             AimDirectionInput = Vector2.zero;
             IsAimHeld = false;
+        }
+
+        /// <summary>Shake the gamepad, if that's what the player is using. Strengths are 0 to 1.</summary>
+        public void Rumble(float lowFrequency, float highFrequency, float seconds)
+        {
+            if (!IsUsingGamepad || Gamepad.current == null)
+            {
+                return;
+            }
+
+            rumblingPad = Gamepad.current;
+            rumblingPad.SetMotorSpeeds(lowFrequency, highFrequency);
+            // Unscaled: hit-stop and end screens mustn't leave the motors running.
+            rumbleEndTime = Time.unscaledTime + seconds;
+        }
+
+        private void Update()
+        {
+            if (rumblingPad != null && Time.unscaledTime >= rumbleEndTime)
+            {
+                StopRumble();
+            }
+        }
+
+        private void StopRumble()
+        {
+            if (rumblingPad == null)
+            {
+                return;
+            }
+
+            rumblingPad.SetMotorSpeeds(0f, 0f);
+            rumblingPad = null;
         }
 
         /// <summary>Leaves only Interact on, for "press to continue" screens.</summary>

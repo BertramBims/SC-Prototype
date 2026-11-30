@@ -52,6 +52,8 @@ namespace StillCursed.Player
 
         /// <summary>Raised when a bolt leaves. For sound, screen shake and the shoot animation.</summary>
         public event Action Fired;
+        /// <summary>One of this player's bolts struck something or ran out of range.</summary>
+        public event Action<Bolt> BoltImpacted;
 
         public bool IsAiming { get; private set; }
         public Vector3 AimDirection { get; private set; }
@@ -270,8 +272,14 @@ namespace StillCursed.Player
         private Bolt CreateBolt()
         {
             Bolt bolt = Instantiate(boltPrefab);
+            bolt.Impacted += HandleBoltImpacted;
             bolt.Finished += HandleBoltFinished;
             return bolt;
+        }
+
+        private void HandleBoltImpacted(Bolt bolt)
+        {
+            BoltImpacted?.Invoke(bolt);
         }
 
         private void HandleBoltFinished(Bolt bolt)

@@ -8,9 +8,9 @@ Shader "Custom/GuardSilhouette"
 
     SubShader
     {
-        // Queue 2450: after the scenery, but before the player's material (2460), so a silhouette
-        // shows over walls and never paints over the player.
-        Tags { "RenderPipeline" = "UniversalPipeline" "RenderType" = "Transparent" "Queue" = "Geometry+450" }
+        // Queue 2455: after the scenery and the grass (2450), but before the player's material (2460),
+        // so a silhouette shows over both and never paints over the player.
+        Tags { "RenderPipeline" = "UniversalPipeline" "RenderType" = "Transparent" "Queue" = "Geometry+455" }
 
         Pass
         {

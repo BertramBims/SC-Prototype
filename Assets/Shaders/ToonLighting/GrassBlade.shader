@@ -82,6 +82,7 @@ Shader "Custom/GrassBlade"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl" 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl" 
+            #include "Assets/Shaders/ToonLighting/BloodStains.hlsl" 
 
             struct Attributes
             {
@@ -385,6 +386,8 @@ Shader "Custom/GrassBlade"
                 float3 finalLighting = diffuseStepped * mainLight.color * mainLight.shadowAttenuation;
                 float3 ambient = _GlobalAmbientColor.rgb;
                 half3 finalColor = albedo * (finalLighting + ambient); 
+                // Tinted per blade, by where it grows.
+                finalColor = ApplyBloodStains(finalColor, input.instancePosWS);
                 return half4(finalColor, 1.0);
             } 
             ENDHLSL

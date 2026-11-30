@@ -1,7 +1,7 @@
 # Placeholders
 
 Everything standing in for Bertram's own wording, art or sound. Tick each one off when replaced.
-**Keep this list updated whenever a placeholder is added.** Last checked 2026-11-30 02:41.
+**Keep this list updated whenever a placeholder is added.** Last checked 2026-11-30 03:09.
 
 To jump to one, type `PLACEHOLDER` in the search box of the Hierarchy or Project window. Items
 marked **(unmarked)** don't have that word in their name or text, so searching won't find them.
@@ -56,6 +56,9 @@ Gray boxes, a code-drawn triangle and Unity's default font.
 | [ ] | Player > `PLACEHOLDER_AimLine` and `Materials/PLACEHOLDER_AimLine` | Aim line |
 | [ ] | `PLACEHOLDER_Crossbow` in the player model prefabs (`Prefabs/Characters/Models`: Hooded, Cloth, GanzSe) | A bow turned sideways, standing in for a crossbow |
 | [ ] | `Scripts/Enemies/GuardKnockout.cs` | Tip-over fall, only used by the capsule models |
+| [ ] | `Effects/Burst_*` **(unmarked)** | Particles are plain coloured squares: muzzle, sparks, dust, blood, leaves, sparkle |
+| [ ] | `Effects` > Blood Stains **(unmarked)** | Blood shape and colour, drawn by a shader |
+| [ ] | `Materials/MAT_Vfx` and the trail on `Prefabs/PLACEHOLDER_Bolt` | Plain bolt trail |
 | [ ] | Scene `PrototypeEnvironmentScene` and `Prefabs/Buildings/PLACEHOLDER_TestHouse` | Test house and its roof (old test scene) |
 
 ## Sound stand-ins (unmarked)
