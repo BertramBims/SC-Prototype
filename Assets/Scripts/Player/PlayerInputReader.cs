@@ -32,6 +32,10 @@ namespace StillCursed.Player
         public Vector2 MoveInput { get; private set; }
         public Vector2 AimDirectionInput { get; private set; }
         public bool IsAimHeld { get; private set; }
+
+        /// <summary>True if the most recent input came from a gamepad. For button prompts.</summary>
+        public bool IsUsingGamepad { get; private set; }
+
         public Vector2 PointerScreenPosition => controls.Player.PointerPosition.ReadValue<Vector2>();
 
         private PlayerControls controls;
@@ -39,6 +43,9 @@ namespace StillCursed.Player
         private void Awake()
         {
             controls = new PlayerControls();
+
+            // Assume the gamepad if one is plugged in, until the first input says otherwise.
+            IsUsingGamepad = Gamepad.current != null;
         }
 
         private void OnEnable()
@@ -68,6 +75,9 @@ namespace StillCursed.Player
             controls.Camera.ToggleTopDown.performed += HandleToggleTopDown;
             controls.Camera.RotateCamera.performed += HandleCameraRotate;
 
+            controls.Player.Get().actionTriggered += HandleAnyAction;
+            controls.Camera.Get().actionTriggered += HandleAnyAction;
+
             controls.Enable();
         }
 
@@ -91,6 +101,9 @@ namespace StillCursed.Player
 
             controls.Camera.ToggleTopDown.performed -= HandleToggleTopDown;
             controls.Camera.RotateCamera.performed -= HandleCameraRotate;
+
+            controls.Player.Get().actionTriggered -= HandleAnyAction;
+            controls.Camera.Get().actionTriggered -= HandleAnyAction;
 
             controls.Disable();
 
@@ -119,6 +132,21 @@ namespace StillCursed.Player
             MoveInput = Vector2.zero;
             AimDirectionInput = Vector2.zero;
             IsAimHeld = false;
+        }
+
+        /// <summary>Leaves only Interact on, for "press to continue" screens.</summary>
+        public void SetConfirmOnlyInput()
+        {
+            SetGameplayInputEnabled(false);
+            controls.Player.Interact.Enable();
+        }
+
+        private void HandleAnyAction(InputAction.CallbackContext context)
+        {
+            if (context.performed)
+            {
+                IsUsingGamepad = context.control.device is Gamepad;
+            }
         }
 
         private void HandleMove(InputAction.CallbackContext context)

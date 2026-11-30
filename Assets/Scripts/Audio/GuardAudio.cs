@@ -71,9 +71,11 @@ namespace StillCursed.Audio
                 return;
             }
 
-            float speed = knockout.IsDown ? 0f : motor.Velocity.magnitude;
+            // Frozen time (end screens) counts as standing still, and the fade must still run then.
+            bool isStill = knockout.IsDown || Time.timeScale == 0f;
+            float speed = isStill ? 0f : motor.Velocity.magnitude;
             float target = Mathf.Clamp01(speed / fullVolumeSpeed) * movementVolume;
-            movementSource.volume = Mathf.MoveTowards(movementSource.volume, target, fadeSpeed * Time.deltaTime);
+            movementSource.volume = Mathf.MoveTowards(movementSource.volume, target, fadeSpeed * Time.unscaledDeltaTime);
         }
 
         private void CreateMovementSource()

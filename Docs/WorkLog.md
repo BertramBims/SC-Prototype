@@ -262,6 +262,136 @@ for credits:
 Left over and referenced by nothing: `Assets/Free Pack` (43 files), `Assets/Nature - Essentials`
 (15 files) and the empty `Assets/Skaia.Pursuit of the Death` folder. Nothing was deleted.
 
+---
+
+## 2026-11-30, 01:00 to 01:05: Music level and Modular Village
+
+- `Audio/Music` > `CombatMusic` volume 0.55 → **0.33** (60%). Other sound levels untouched.
+
+**Why no textures showed:** `Assets/Modular Village` has none. It is 155 `.obj` models and one
+`.mtl` file of flat colours. Unity's import showed those colours much paler than the file's values.
+
+**Done**
+- 22 toon materials in `Assets/Materials/Toon/Village` (`Custom/ToonLit`), one per colour, using
+  the file's values.
+- All 155 models remapped to them in their import settings (389 slots), so every instance is toon.
+- Checked with before / after preview renders.
+
+**Change a colour:** edit the `MAT_Village_...` material (`Base Color`, and set `Color 2` and
+`Color 3` to the same value, or the shader paints patches).
+
+**Before building with these**
+- They are small: a wall is 1 m high and a door 1.35 m, while characters are about 1.8 m.
+  A Scale Factor around 2 in import settings looks right.
+- They have no colliders. Walls need them to block guard sight and the NavMesh.
+
+---
+
+## 2026-11-30, 01:10: Village scale and colliders
+
+All 155 models: **Scale Factor 2** and **Generate Colliders** (mesh colliders, so doorways and
+arches can be walked through). No scene objects changed.
+
+Sizes now: wall 2 x 2 m, floor tile 2 x 2 m, tall doorway 4 m high, simple door 2.7 m high.
+
+**Found while checking for the interior view:** the existing houses cannot be entered. Each
+`wall-door` piece has a box collider across the whole wall section, and the door has its own.
+They also have no inner walls or stairs.
+
+---
+
+## 2026-11-30, 01:13 to 01:18: Interior view and doors
+
+### What it does
+Inside a building the roof stops drawing and the camera goes top-down. Your room is normal, rooms
+you've been in are dim and grey, the rest are dark, and guards in other rooms are not drawn.
+Doors open and close with Interact (F / West). Guards open doors they walk into and leave them open.
+Ground floor only.
+
+| Script | Job |
+|---|---|
+| `Interiors/Building` | Footprint trigger, its rooms, what to hide when you're inside |
+| `Interiors/Room` | One room's trigger box and "discovered" flag |
+| `Interiors/InteriorView` | Finds your room, fades room looks, hides occupants, tells the camera |
+| `Interiors/RoomOccupant` | On guards: stops drawing them in unseen rooms |
+| `Interaction/IInteractable`, `Interactables`, `Door` | Shared interaction and the swinging door |
+| `Player/PlayerInteractor` | Uses the nearest interactable within 1.8 m |
+| `Enemies/GuardDoorUser` | Guards open doors |
+| `Shaders/ToonLighting/RoomVisibility.hlsl` | Darkens and greys pixels inside unseen room boxes |
+
+`ToonLit`, `ToonLitTextured`, `ToonLitMasked` and `ToonLitNoOutline` call that include.
+`CameraRigController` gained `SetInteriorView` (file encoding kept).
+
+### Scene
+- `TestHouse` at (-10, 0, -4), three rooms, prefab `Prefabs/Buildings/PLACEHOLDER_TestHouse`.
+- `Prefabs/Buildings/Door` is reusable.
+- New object `Interiors` (InteriorView). `PlayerInteractor` on Player; `GuardDoorUser` and
+  `RoomOccupant` on guards.
+- NavMesh rebaked into `NavMesh-Interiors.asset`.
+
+### Making another building
+1. Parent object with a trigger `BoxCollider` over the footprint, plus `Building`
+   (layer Ignore Raycast).
+2. One child per room: trigger box just **inside** the walls, plus `Room` (same layer).
+3. Drag roof objects into `Hidden When Inside`.
+4. Place `Door` prefabs in 1.4 m gaps (X along the wall).
+5. Rebake the NavMesh.
+Walls must use the toon shaders listed above to behave. Maximum 32 rooms.
+
+**Tuning:** room brightness, saturation and fade time on `Interiors`.
+
+**Checked:** compiles, no shader errors, preview render of the three room looks, NavMesh paths in
+and between rooms, closed doors block sight lines.
+
+**Not tested in Play mode** (it kept dropping): opening doors, entering and leaving, camera switch,
+guards hiding and opening doors.
+
+**Known limits:** aim assist and mouse snap can still lock onto a guard you can't see through an
+open door; doors make no noise; no on-screen prompt.
+
+---
+
+## 2026-11-30, 01:22 to 01:27: Door prompt
+
+Near a door a prompt appears above it: a blue **X** on gamepad, **F** on keyboard, following
+whichever you used last.
+
+- New `UI/InteractPrompt.cs`; prefab `Prefabs/UI/PLACEHOLDER_InteractPrompt`, placed in the scene.
+- `IInteractable` gained `Prompt`; `Door` has `Open Prompt` and `Close Prompt` text fields.
+- `PlayerInteractor.Focus` drives both the prompt and the button.
+- `PlayerInputReader.IsUsingGamepad` tracks the device.
+
+Bertram confirmed the interior view and doors work in play.
+
+**Replace before release (AI Policy):** the prompt box and button circle (Unity's built-in
+shapes). Prompt text: "Open Door" is Bertram's wording; "Close Door" was added by Claude to match
+and needs Bertram's approval or rewrite.
+
+**Test:** walk up to a door with gamepad, then touch the mouse or a key: the button should swap.
+
+---
+
+## 2026-11-30, 01:30 to 01:42: Level plan and mock-up
+
+- `Docs/LevelPlan.md`: plan, decisions, layout and guard list.
+- New scene `Assets/Scenes/Level_Compound.unity`, copied from the prototype scene with the town
+  removed. The prototype scene is unchanged.
+- Under `Level`: outer wall, courtyard walls, Storage (4 rooms), Barracks (3), Office (4),
+  15 doors, cover, 22 hiding bushes, 6 guards, 4 patrol routes, markers.
+- New prefabs `Prefabs/Guard` and `Prefabs/BushHidingSpot`.
+- NavMesh: `Scenes/Level_Compound/NavMesh-Level-2.asset`.
+- Grass manager is switched off in this scene (it would grow through floors).
+- Added to Build Settings, **after** the prototype scene: a build still starts in the prototype.
+
+**Not functional yet:** The Papers and exit zone are markers; getting caught still respawns at the
+start.
+
+**Checked:** all 14 key places reachable from the start, patrol legs connected, map render.
+**Not play-tested.**
+
+**To adjust:** move guards or `Point` objects under `PatrolRoutes` freely. After moving walls,
+rebake the `NavMesh` object.
+
 **Stand-ins:** there is no bow sound, so the shot is a pitched-up swoosh. No guard voice, and
 nothing plays on Suspicious.
 
@@ -271,3 +401,42 @@ no Console errors. By ear and eye:
 2. Footsteps, shot, missed-bolt clatter, guard hit and fall.
 3. Walk near a guard (chainmail) and the fountain (water).
 4. Get spotted: music comes in; hide or get caught: it fades.
+
+## 2026-11-30, 01:45: Playtest 1 of the mock-up (no code changes)
+
+- Bertram played `Level_Compound`: patrols fair, corridors good, game too easy.
+- Cause of "nobody reacted": `GuardKnockout` emits no noise event (the hit and fall are audio
+  only), and guard vision only looks for the player, so bodies are never noticed.
+- Cause of "can't see guards": `InteriorView` stops drawing guards in rooms you are not in.
+- Added the feedback and a proposed order (A to D) to `Docs/LevelPlan.md`. Waiting for approval.
+- Git at 01:45: 194 uncommitted entries, last commit `3a051e1 Sound`.
+
+## 2026-11-30, 01:50 to 01:58: Level rules (step A)
+
+**New scripts**
+- `Mission/LevelMission`: the rules. Papers taken, spotted, caught, escaped, restart.
+- `Mission/PapersPickup`: an `IInteractable`, so the door button and prompt work on it.
+- `Mission/ExitZone`: trigger box; finishes the level if you carry the papers.
+- `UI/ObjectiveHud` and `UI/LevelEndScreen`: only listen to the mission and show text.
+
+**Changed**
+- `PlayerInputReader`: new `SetConfirmOnlyInput()` for the win screen.
+- `PlayerAudio`: the caught sound now follows `StealthTarget.Caught`, so it no longer needs
+  `PlayerRespawner`.
+- `GuardAudio`: chainmail fades out while time is frozen.
+
+**Scene `Level_Compound`**
+- New objects: `Mission`, `Level/Markers/ExitZone`, `PLACEHOLDER_ObjectiveHud`,
+  `PLACEHOLDER_LevelEndScreen`. `PapersPickup` added to `PLACEHOLDER_ThePapers`.
+- Removed `PlayerRespawner` from the Player (this scene only; the prototype still respawns).
+
+**Why:** the mission knows the rules and raises events; the screens only react. Changing the wording
+or the look never touches the rules.
+
+**Tested in Play mode by script (player teleported):** seen by a sentry marks you spotted and shows
+the caught screen; the level restarts clean; papers pick up and the objective changes; reaching the
+exit shows the escape screen; F restarts. No Console errors.
+**Not tested:** walking it by hand, the gamepad X on the win screen, how the screens look.
+
+**To test:** play `Level_Compound`. Let a guard catch you. Then take the pink box in the north-east
+office room, walk out through the main gate, and press X or F.

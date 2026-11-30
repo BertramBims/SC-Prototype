@@ -3,7 +3,52 @@ guid: e168d2d5cc8d427498acce3a35cf9a49
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Burlap
+    second: {fileID: 2100000, guid: d203769c1c068f14c82004536c0d1b69, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Dark_Red_Roof
+    second: {fileID: 2100000, guid: d2c1e4d0606ea7148a2cafc7b8e384ce, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Red_Roof
+    second: {fileID: 2100000, guid: d71167201c2584144805430836299c57, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Stone_Bri_Gray_Lighter
+    second: {fileID: 2100000, guid: 1f1afb53a4b913f40a93943357faab22, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Stone_Brit_Gray
+    second: {fileID: 2100000, guid: 0c5250911368222438680a01f9502be2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Stone_Brit_Gray_Light
+    second: {fileID: 2100000, guid: 0b5449b67756ec04089f58ca7331fce5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Wood_Dark
+    second: {fileID: 2100000, guid: 2cec6fb72135cd24ba00d740a73a61b4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Wood_Darker
+    second: {fileID: 2100000, guid: 2b4471e1495b6954fa31ca81c84eef2e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Wood_Medium
+    second: {fileID: 2100000, guid: a9417a6809793a541bb50e9ebc772500, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
@@ -33,9 +78,9 @@ ModelImporter:
     isReadable: 0
   meshes:
     lODScreenPercentages: []
-    globalScale: 1
+    globalScale: 2
     meshCompression: 0
-    addColliders: 0
+    addColliders: 1
     useSRGBMaterialColor: 1
     sortHierarchyByName: 1
     importPhysicalCameras: 1
@@ -91,7 +136,7 @@ ModelImporter:
     armStretch: 0.05
     legStretch: 0.05
     feetSpacing: 0
-    globalScale: 1
+    globalScale: 2
     rootMotionBoneName: 
     hasTranslationDoF: 0
     hasExtraRoot: 0

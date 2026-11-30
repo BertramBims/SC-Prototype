@@ -11,7 +11,7 @@ namespace StillCursed.Audio
     [RequireComponent(typeof(AudioSource))]
     public sealed class CombatMusic : MonoBehaviour
     {
-        [SerializeField, Range(0f, 1f)] private float volume = 0.55f;
+        [SerializeField, Range(0f, 1f)] private float volume = 0.33f;
         [SerializeField, Min(0.01f)] private float fadeInTime = 0.4f;
         [SerializeField, Min(0.01f)] private float fadeOutTime = 3f;
         [Tooltip("Seconds the music keeps playing after the last guard stops being Alert.")]

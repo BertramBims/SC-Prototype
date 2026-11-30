@@ -55,7 +55,7 @@ namespace StillCursed.Cameras
 
         /// <summary>The yaw the camera is rotating towards (snapping to yawStep).</summary>
         public float TargetYaw => targetYaw;
-        public bool IsTopDown => isTopDown;
+        public bool IsTopDown => isTopDown || isInteriorView;
         public int ZoomIndex => zoomIndex;
 
         private float targetYaw;
@@ -63,6 +63,7 @@ namespace StillCursed.Cameras
         private float yawVelocity;
 
         private bool isTopDown;
+        private bool isInteriorView;
         private float currentPitch;
         private float pitchVelocity;
 
@@ -144,6 +145,12 @@ namespace StillCursed.Cameras
             }
         }
 
+        /// <summary>Forces the bird's-eye view while indoors; the player's own tilt choice returns afterwards.</summary>
+        public void SetInteriorView(bool isInside)
+        {
+            isInteriorView = isInside;
+        }
+
         private void HandleRotate(int direction)
         {
             targetYaw += direction * yawStep;
@@ -170,7 +177,7 @@ namespace StillCursed.Cameras
         {
             currentYaw = Mathf.SmoothDampAngle(currentYaw, targetYaw, ref yawVelocity, rotateSmoothTime, Mathf.Infinity, deltaTime);
 
-            float targetPitch = isTopDown ? topDownPitch : defaultPitch;
+            float targetPitch = IsTopDown ? topDownPitch : defaultPitch;
             currentPitch = Mathf.SmoothDamp(currentPitch, targetPitch, ref pitchVelocity, pitchSmoothTime, Mathf.Infinity, deltaTime);
 
             ApplyRotation();

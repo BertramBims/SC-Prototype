@@ -12,7 +12,7 @@ namespace StillCursed.Audio
     [RequireComponent(typeof(PlayerCrouch))]
     [RequireComponent(typeof(PlayerDash))]
     [RequireComponent(typeof(PlayerRanged))]
-    [RequireComponent(typeof(PlayerRespawner))]
+    [RequireComponent(typeof(StealthTarget))]
     public sealed class PlayerAudio : MonoBehaviour
     {
         [Header("Cues")]
@@ -28,7 +28,7 @@ namespace StillCursed.Audio
         private PlayerCrouch crouch;
         private PlayerDash dash;
         private PlayerRanged ranged;
-        private PlayerRespawner respawner;
+        private StealthTarget stealthTarget;
         private AudioSource footstepSource;
         private AudioSource actionSource;
 
@@ -38,7 +38,7 @@ namespace StillCursed.Audio
             crouch = GetComponent<PlayerCrouch>();
             dash = GetComponent<PlayerDash>();
             ranged = GetComponent<PlayerRanged>();
-            respawner = GetComponent<PlayerRespawner>();
+            stealthTarget = GetComponent<StealthTarget>();
 
             footstepSource = SoundCue.CreateSource(gameObject);
             actionSource = SoundCue.CreateSource(gameObject);
@@ -49,7 +49,7 @@ namespace StillCursed.Audio
             noiseEmitter.NoiseEmitted += HandleNoise;
             dash.DashStarted += HandleDash;
             ranged.Fired += HandleFired;
-            respawner.Respawned += HandleRespawned;
+            stealthTarget.Caught += HandleCaught;
         }
 
         private void OnDisable()
@@ -57,7 +57,7 @@ namespace StillCursed.Audio
             noiseEmitter.NoiseEmitted -= HandleNoise;
             dash.DashStarted -= HandleDash;
             ranged.Fired -= HandleFired;
-            respawner.Respawned -= HandleRespawned;
+            stealthTarget.Caught -= HandleCaught;
         }
 
         private void HandleNoise(NoiseEvent noise)
@@ -80,7 +80,7 @@ namespace StillCursed.Audio
             Play(shot);
         }
 
-        private void HandleRespawned()
+        private void HandleCaught()
         {
             Play(caught);
         }

@@ -90,6 +90,7 @@ Shader "Custom/ToonLitTextured"
             #pragma multi_compile _ _FORWARD_PLUS
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Assets/Shaders/ToonLighting/RoomVisibility.hlsl"
 
             struct Attributes
             {
@@ -264,7 +265,7 @@ Shader "Custom/ToonLitTextured"
                     finalColor = albedo * (finalLighting + ambient);
                 }
 
-                return half4(finalColor, 1.0);
+                return half4(ApplyRoomVisibility(finalColor, input.positionWS), 1.0);
             }
             ENDHLSL
         }
