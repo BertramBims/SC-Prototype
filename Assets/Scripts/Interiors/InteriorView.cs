@@ -41,6 +41,9 @@ namespace StillCursed.Interiors
         private Building currentBuilding;
         private Room currentRoom;
 
+        /// <summary>True while the player is in a building, with the top-down indoor view.</summary>
+        public bool IsIndoors => currentBuilding != null;
+
         private void Start()
         {
             // Gathered once at scene start; buildings or guards spawned later would need to register.

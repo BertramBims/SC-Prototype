@@ -440,3 +440,32 @@ exit shows the escape screen; F restarts. No Console errors.
 
 **To test:** play `Level_Compound`. Let a guard catch you. Then take the pink box in the north-east
 office room, walk out through the main gate, and press X or F.
+
+## 2026-11-30, 02:02 to 02:12: Awareness (step B)
+
+**New**
+- `Awareness/SilhouetteSense` (on the Player) and `Awareness/SilhouetteBody` (plain class, one per
+  guard): a guard within 6 m who is in an unseen room, or outdoors behind scenery, is drawn as a
+  silhouette. Downed guards never are.
+- `Shaders/Awareness/GuardSilhouette` and `Materials/MAT_GuardSilhouette`: flat orange, drawn
+  through walls and roofs. Change the colour on the material.
+- `UI/ThreatMarkers` and `UI/TriangleGraphic` (PLACEHOLDER arrow): arrows around the player toward
+  **moving** guards within 15 m, bigger and brighter when closer.
+
+**Changed**
+- `InteriorView`: new `IsIndoors` property.
+- `MAT_ToonCharacter_Player`: render queue 2460, so silhouettes (2450) never paint over the player.
+  A new player material needs the same queue.
+- Scene `Level_Compound`: component on Player, new object `PLACEHOLDER_ThreatMarkers`.
+
+**Why:** `InteriorView` still decides what is hidden. The sense only overrides how a guard is drawn,
+by swapping materials, and runs after it (`DefaultExecutionOrder`).
+
+**Tested in Play mode by script, with screenshots:** silhouette through a roof, an interior wall and
+an outdoor wall; arrows appear only for moving guards and grow when closer. No Console errors.
+**Not tested:** by hand, or with the camera in the angled-to-top-down toggle (R).
+**Known:** the bow is not covered by the draw-order fix, so a silhouette can paint over it. Standing
+guards give no arrow.
+
+**Tuning:** `SilhouetteSense` Range on the Player; Near and Far Distance and Ring Radius on
+`PLACEHOLDER_ThreatMarkers`.

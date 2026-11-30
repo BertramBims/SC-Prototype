@@ -112,8 +112,8 @@ Approved order (2026-11-30 01:50):
 | Order | Content | State |
 |---|---|---|
 | A | Rules: restart when caught, The Papers, exit, objectives, win screen | Built and play-tested by script |
-| B | Guard silhouettes and threat markers | Next |
-| C | Limited bolts, and bodies get noticed | |
+| B | Guard silhouettes and threat markers | Built, waiting for Bertram's playtest |
+| C | Limited bolts, and bodies get noticed | Next |
 | D | Bigger compound, more guards, wall caps, retune | |
 
 Decision (Bertram): the player carries **5 bolts** and can pick up shot bolts once they have
@@ -131,6 +131,9 @@ from the body.
 | `PLACEHOLDER_ObjectiveHud` | take the papers, escape, stay unseen, stay unseen (failed) |
 | `PLACEHOLDER_LevelEndScreen` | caught, escaped, never seen, you were seen, play again (gamepad and keyboard) |
 | `PLACEHOLDER_ThePapers` | button prompt "Take" |
+
+Placeholder visuals to restyle: the threat arrow (`PLACEHOLDER_ThreatMarkers/PLACEHOLDER_Arrow`,
+colour and size) and the silhouette colour (`Materials/MAT_GuardSilhouette`).
 
 ## Mock-up layout (48 x 42 m)
 
